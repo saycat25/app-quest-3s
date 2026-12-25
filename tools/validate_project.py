@@ -129,6 +129,11 @@ if "SendClickHaptic(device)" not in raycaster or "TryGetHapticCapabilities" not 
 if "SetPosition(1, rayEnd)" not in raycaster:
     raise SystemExit("Controller ray endpoint is not updated to the hit point.")
 
+settings_model = (PROJECT / "Assets" / "App" / "Scripts" / "Persistence" / "AppSettings.cs").read_text(encoding="utf-8")
+settings_store = (PROJECT / "Assets" / "App" / "Scripts" / "Persistence" / "SettingsStore.cs").read_text(encoding="utf-8")
+if "public bool hapticsEnabled = true;" not in settings_model or "loadedSchemaVersion < 2" not in settings_store:
+    raise SystemExit("Haptic preference default or settings migration is missing.")
+
 media_player = (PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs").read_text(encoding="utf-8")
 if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
@@ -150,5 +155,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover, URP, animated combined environment mesh, XR telemetry and media controls.")
+print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and haptics, URP, animated combined environment mesh, XR telemetry, local settings migration and media controls.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
