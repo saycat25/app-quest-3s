@@ -130,6 +130,12 @@ if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
 if "PlayNext();" not in media_player or "_trackEndHandled" not in media_player:
     raise SystemExit("Local playlist automatic advance logic is missing.")
+for marker in ("PlayPrevious", "AdjustVolume", "private void Stop()"):
+    if marker not in media_player:
+        raise SystemExit(f"Local media controls are missing: {marker}")
+
+if 'CreateButton("PARAR"' not in app_bootstrap:
+    raise SystemExit("The immersive media interface is missing the stop button.")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
 if "import com.unity3d.player.UnityPlayer;" in media_java:
@@ -140,5 +146,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover, URP, combined ambient mesh, and media integration markers.")
+print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover, URP, animated combined environment mesh, XR telemetry and media controls.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
