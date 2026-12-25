@@ -115,6 +115,19 @@ namespace QuestApp.Editor
                 return;
             }
 
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            {
+                bool switched = EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+                if (!switched)
+                {
+                    EditorUtility.DisplayDialog(
+                        "App Quest 3S",
+                        "Não foi possível mudar o alvo ativo para Android. Ative Meta Quest/Android em Build Profiles e tente novamente.",
+                        "OK");
+                    return;
+                }
+            }
+
             Directory.CreateDirectory("Builds");
 
             BuildPlayerOptions options = new BuildPlayerOptions
