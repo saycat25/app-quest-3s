@@ -31,6 +31,8 @@ namespace QuestApp.Media
                 return "BIBLIOTECA: " + _tracks.Length + " arquivo(s)" +
                        "\nFAIXA: " + track +
                        "\nESTADO: " + playback +
+                       "\nPROGRESSO: " + GetPlaybackPosition() +
+                       "\nVOLUME: " + Mathf.RoundToInt((_audioSource != null ? _audioSource.volume : 0f) * 100f) + "%" +
                        "\n\n" + _status;
             }
         }
@@ -150,6 +152,36 @@ namespace QuestApp.Media
             PlaySelected();
         }
 
+        public void PlayPrevious()
+        {
+            if (_audioSource != null && _audioSource.clip != null && _audioSource.time > 3f)
+            {
+                _audioSource.time = 0f;
+                if (!_audioSource.isPlaying)
+                    _audioSource.Play();
+                SetMessage("Faixa reiniciada.");
+                return;
+            }
+
+            if (_tracks.Length == 0)
+            {
+                SetMessage("Importe um arquivo de áudio primeiro.");
+                return;
+            }
+
+            _selectedIndex = _selectedIndex <= 0 ? _tracks.Length - 1 : _selectedIndex - 1;
+            LoadAndPlaySelected();
+        }
+
+        public void AdjustVolume(float delta)
+        {
+            if (_audioSource == null)
+                return;
+
+            _audioSource.volume = Mathf.Clamp01(_audioSource.volume + delta);
+            SetMessage("Volume ajustado.");
+        }
+
         public void PlayNext()
         {
             if (_tracks.Length == 0)
@@ -251,6 +283,20 @@ namespace QuestApp.Media
             }
 
             _loadRoutine = null;
+        }
+
+        private string GetPlaybackPosition()
+        {
+            if (_audioSource == null || _audioSource.clip == null)
+                return "--:-- / --:--";
+
+            return FormatTime(_audioSource.time) + " / " + FormatTime(_audioSource.clip.length);
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int totalSeconds = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            return (totalSeconds / 60).ToString("00") + ":" + (totalSeconds % 60).ToString("00");
         }
 
         private static bool IsSupported(string path)
