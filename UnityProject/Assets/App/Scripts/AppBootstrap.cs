@@ -53,6 +53,8 @@ namespace QuestApp
         private float _nextClockUpdate;
         private float _nextDeviceUpdate;
         private float _nextMediaUpdate;
+        private float _smoothedFramesPerSecond = 72f;
+        private readonly List<XRDisplaySubsystem> _displaySubsystems = new List<XRDisplaySubsystem>();
         private readonly List<Material> _environmentMaterials = new List<Material>();
         private readonly List<Mesh> _environmentMeshes = new List<Mesh>();
 
@@ -84,6 +86,15 @@ namespace QuestApp
 
         private void Update()
         {
+            if (Time.unscaledDeltaTime > 0f)
+            {
+                float instantaneousFps = 1f / Time.unscaledDeltaTime;
+                _smoothedFramesPerSecond = Mathf.Lerp(
+                    _smoothedFramesPerSecond,
+                    instantaneousFps,
+                    Mathf.Clamp01(Time.unscaledDeltaTime * 2f));
+            }
+
             if (_clockText != null && Time.unscaledTime >= _nextClockUpdate)
             {
                 _clockText.text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.GetCultureInfo("pt-BR"));
@@ -689,7 +700,7 @@ namespace QuestApp
 
         private void DrawDevice()
         {
-            CreateText("ESTADO DO DISPOSITIVO", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("MONITOR DO QUEST", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
             _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, 0.055f), 39, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
             CreateButton("ATUALIZAR", new Vector3(-0.42f, -0.5f, 0.055f), new Vector2(0.72f, 0.2f), () =>
             {
@@ -753,21 +764,68 @@ namespace QuestApp
         private string GetDeviceSummary()
         {
             string battery = SystemInfo.batteryLevel < 0f
-                ? "Indisponível pela API Unity"
+                ? "Indisponível"
                 : Mathf.RoundToInt(SystemInfo.batteryLevel * 100f) + "%";
 
             string model = string.IsNullOrWhiteSpace(SystemInfo.deviceModel) ? "Não informado" : SystemInfo.deviceModel;
             string os = string.IsNullOrWhiteSpace(SystemInfo.operatingSystem) ? "Não informado" : SystemInfo.operatingSystem;
+            string graphics = string.IsNullOrWhiteSpace(SystemInfo.graphicsDeviceName)
+                ? SystemInfo.graphicsDeviceType.ToString()
+                : SystemInfo.graphicsDeviceName;
 
             string leftBattery = GetControllerBattery(XRNode.LeftHand);
             string rightBattery = GetControllerBattery(XRNode.RightHand);
 
-            return "DISPOSITIVO: " + model +
-                   "\nSISTEMA: " + os +
-                   "\nBATERIA DO HEADSET: " + battery +
-                   "\nCONTROLE ESQUERDO: " + leftBattery +
-                   "\nCONTROLE DIREITO: " + rightBattery +
-                   "\n\nOs valores dependem do que o Horizon OS\ne os dispositivos expõem às APIs públicas.";
+            string memory = SystemInfo.systemMemorySize > 0
+                ? SystemInfo.systemMemorySize + " MB"
+                : "Indisponível";
+            string graphicsMemory = SystemInfo.graphicsMemorySize > 0
+                ? SystemInfo.graphicsMemorySize + " MB"
+                : "Indisponível";
+            string processor = SystemInfo.processorCount > 0
+                ? SystemInfo.processorCount + " núcleo(s), " + SystemInfo.processorFrequency + " MHz"
+                : "Indisponível";
+
+            string displayInfo = GetDisplayTelemetry();
+
+            return "HEADSET: " + model +
+                   "\nHORIZON OS: " + os +
+                   "\nBATERIA: " + battery + " (" + SystemInfo.batteryStatus + ")" +
+                   "\nCONTROLE ESQ.: " + leftBattery +
+                   "\nCONTROLE DIR.: " + rightBattery +
+                   "\n\nCPU: " + processor +
+                   "\nRAM REPORTADA: " + memory +
+                   "\nGPU: " + graphics +
+                   "\nMEMÓRIA GRÁFICA: " + graphicsMemory +
+                   "\nFPS DO APP: " + Mathf.RoundToInt(_smoothedFramesPerSecond) +
+                   "\n" + displayInfo +
+                   "\n\nMétricas dependem das APIs que o runtime expõe.";
+        }
+
+        private string GetDisplayTelemetry()
+        {
+            _displaySubsystems.Clear();
+            SubsystemManager.GetInstances(_displaySubsystems);
+
+            for (int i = 0; i < _displaySubsystems.Count; i++)
+            {
+                XRDisplaySubsystem display = _displaySubsystems[i];
+                if (display == null || !display.running)
+                    continue;
+
+                string refreshRate = display.TryGetDisplayRefreshRate(out float rate)
+                    ? rate.ToString("0") + " Hz"
+                    : "Indisponível";
+
+                string gpuTime = display.TryGetAppGPUTimeLastFrame(out float seconds)
+                    ? (seconds * 1000f).ToString("0.0") + " ms"
+                    : "Indisponível";
+
+                return "TAXA DE ATUALIZAÇÃO: " + refreshRate +
+                       "\nTEMPO DE GPU: " + gpuTime;
+            }
+
+            return "TAXA DE ATUALIZAÇÃO: Indisponível\nTEMPO DE GPU: Indisponível";
         }
 
         private static string GetControllerBattery(XRNode node)
