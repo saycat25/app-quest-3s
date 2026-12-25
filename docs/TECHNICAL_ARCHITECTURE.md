@@ -20,7 +20,7 @@ A Meta recomenda Unity OpenXR para projetos novos e identifica Oculus XR Plugin 
 Cena imersiva, iluminação, painéis espaciais, textos e feedback visual. O shell é criado proceduralmente por AppBootstrap.
 
 ### Interaction
-WorldUiRaycaster lê pose e gatilho dos controles XR e executa seleção por Physics.Raycast. O fim do raio acompanha a colisão. WorldButton mantém uma coleção de ponteiros em hover para que os dois controles possam apontar simultaneamente sem apagar o destaque um do outro. Um pulso háptico breve é enviado somente quando o dispositivo informa suporte a impulso. O botão secundário dos controles executa voltar.
+WorldUiRaycaster lê pose e gatilho dos controles XR e executa seleção por Physics.Raycast. O fim do raio acompanha a colisão. WorldButton mantém uma coleção de ponteiros em hover para que os dois controles possam apontar simultaneamente sem apagar o destaque um do outro. Um pulso háptico breve é enviado somente quando o dispositivo informa suporte a impulso e a preferência de háptica está ativada; a pessoa pode desativá-la nas configurações. O botão secundário dos controles executa voltar.
 
 ### Application Core
 AppBootstrap coordena ciclo de vida, navegação, tema e criação da interface. AppModuleCatalog mantém a lista de módulos separada da apresentação.
@@ -32,7 +32,7 @@ Cada funcionalidade tem entrada própria no catálogo. O módulo Mídia importa 
 A pose do HMD usa Input System TrackedPoseDriver. No início, o app solicita TrackingOriginModeFlags.Floor ao XRInputSubsystem; se o runtime não disponibilizar Floor, registra um aviso e mantém o modo padrão. O estado do dispositivo consulta somente SystemInfo e Unity XR Input Devices. A página de monitor exibe FPS do app calculado por tempo entre frames e tenta obter refresh rate, tempo de GPU e contagem de frames perdidos por XRDisplaySubsystem. A contagem de frames perdidos é consultada a cada frame porque a API informa o número desde a atualização anterior; o texto na interface é atualizado em intervalos maiores. Todo valor não suportado é explicitamente marcado como indisponível.
 
 ### Data
-SettingsStore salva AppSettings em JSON em Application.persistentDataPath. O modelo normaliza valores antes de carregar ou gravar.
+SettingsStore salva AppSettings em JSON em Application.persistentDataPath. O modelo normaliza valores antes de carregar ou gravar. O schema atual é 2; arquivos anteriores ao schema 2 recebem háptica ativada como padrão para manter o comportamento original.
 
 ### Integrations
 Serviços externos são opcionais e isolados. Não há chaves, tokens ou credenciais no repositório.
