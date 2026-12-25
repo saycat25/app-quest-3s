@@ -763,6 +763,9 @@ namespace QuestApp
         {
             CreateText("CENTRAL DE FERRAMENTAS", new Vector3(0f, 0.36f, 0.055f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
             _clockText = CreateText(DateTime.Now.ToString("HH:mm:ss"), new Vector3(0f, 0.08f, 0.055f), 86, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("APONTE + GATILHO: SELECIONAR   •   B/Y: VOLTAR",
+                new Vector3(0f, -0.075f, 0.055f), 24, 0.00095f,
+                _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
 
             CreateButton("MÓDULOS", new Vector3(-0.49f, -0.22f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Modules));
             CreateButton("DISPOSITIVO", new Vector3(0.49f, -0.22f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
