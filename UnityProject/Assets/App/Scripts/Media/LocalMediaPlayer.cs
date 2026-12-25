@@ -238,10 +238,11 @@ namespace QuestApp.Media
             if (float.IsNaN(seconds) || float.IsInfinity(seconds))
                 return;
 
+            bool wasPlaying = _audioSource.isPlaying;
             float lastSeekableTime = Mathf.Max(0f, _audioSource.clip.length - 0.05f);
             float targetTime = Mathf.Clamp(_audioSource.time + seconds, 0f, lastSeekableTime);
             _audioSource.time = targetTime;
-            _trackEndHandled = false;
+            _trackEndHandled = !wasPlaying;
             SetMessage("Posição ajustada: " + FormatTime(targetTime));
         }
 
