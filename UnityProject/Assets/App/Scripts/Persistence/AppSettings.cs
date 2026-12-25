@@ -8,6 +8,7 @@ namespace QuestApp.Persistence
         public int schemaVersion = 1;
         public int themeIndex = 0;
         public float uiScale = 1f;
+        public bool hapticsEnabled = true;
 
         public void Normalize()
         {
