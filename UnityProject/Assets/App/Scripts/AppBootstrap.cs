@@ -334,6 +334,30 @@ namespace QuestApp
             if (platformCollider != null)
                 Destroy(platformCollider);
 
+            CreateAmbientStarField(starMaterial);
+        }
+
+        private void CreateAmbientStarField(Material starMaterial)
+        {
+            Vector3[] baseVertices =
+            {
+                new Vector3(0f, 1f, 0f),
+                new Vector3(0f, -1f, 0f),
+                new Vector3(-1f, 0f, 0f),
+                new Vector3(1f, 0f, 0f),
+                new Vector3(0f, 0f, 1f),
+                new Vector3(0f, 0f, -1f)
+            };
+
+            int[] baseTriangles =
+            {
+                0, 4, 3, 0, 3, 5, 0, 5, 2, 0, 2, 4,
+                1, 3, 4, 1, 5, 3, 1, 2, 5, 1, 4, 2
+            };
+
+            var vertices = new List<Vector3>(70 * baseVertices.Length);
+            var triangles = new List<int>(70 * baseTriangles.Length);
+
             UnityEngine.Random.InitState(31415);
             for (int i = 0; i < 70; i++)
             {
@@ -342,16 +366,34 @@ namespace QuestApp
                     UnityEngine.Random.Range(1f, 8f),
                     UnityEngine.Random.Range(3f, 22f));
 
-                GameObject star = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                star.name = "Ambient Light Point";
-                star.transform.position = position;
                 float size = UnityEngine.Random.Range(0.012f, 0.035f);
-                star.transform.localScale = Vector3.one * size;
-                star.GetComponent<Renderer>().sharedMaterial = starMaterial;
-                Collider starCollider = star.GetComponent<Collider>();
-                if (starCollider != null)
-                    Destroy(starCollider);
+                int vertexOffset = vertices.Count;
+
+                for (int vertexIndex = 0; vertexIndex < baseVertices.Length; vertexIndex++)
+                    vertices.Add(position + baseVertices[vertexIndex] * size);
+
+                for (int triangleIndex = 0; triangleIndex < baseTriangles.Length; triangleIndex++)
+                    triangles.Add(vertexOffset + baseTriangles[triangleIndex]);
             }
+
+            Mesh mesh = new Mesh
+            {
+                name = "Combined Ambient Star Field",
+                vertices = vertices.ToArray(),
+                triangles = triangles.ToArray()
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            _environmentMeshes.Add(mesh);
+
+            GameObject starField = new GameObject("Combined Ambient Star Field");
+            MeshFilter filter = starField.AddComponent<MeshFilter>();
+            filter.sharedMesh = mesh;
+
+            MeshRenderer renderer = starField.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = starMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         private void CreatePanelDecorations()
