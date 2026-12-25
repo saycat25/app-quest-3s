@@ -8,14 +8,14 @@ O repositório contém uma base Unity com uma primeira implementação do aplica
 
 - ambiente 3D procedural e painel espacial;
 - câmera XR com pose do HMD;
-- raios de interação, gatilho para selecionar e botão secundário para voltar;
+- raios de interação, gatilho para selecionar, botão secundário para voltar e recentralização da interface;
 - navegação entre páginas e catálogo modular;
 - relógio, data e informações básicas do dispositivo quando fornecidas pelas APIs;
 - preferências locais de tema e escala;
 - importação de áudio pelo seletor de documentos Android, sem acesso amplo ao armazenamento;
 - biblioteca de áudio local paginada, seleção direta de faixas e reprodução MP3, WAV e OGG com controles básicos;
 - configuração automática de URP e ferramenta do Editor para gerar a cena e solicitar uma build Android;
-- cinco testes Edit Mode para preferências locais, além da verificação estática de estrutura, manifesto e XML.
+- onze testes/casos Edit Mode para preferências locais e catálogo de módulos, além da verificação estática de estrutura, manifesto e XML.
 
 **Ainda não é uma versão final pronta para distribuição.** O projeto precisa ser aberto no Unity, configurado para OpenXR/Meta Quest, compilado e testado em um Quest 3S real. Spotify, letras sincronizadas, clima, hand tracking e tracking corporal avançado ainda não estão implementados.
 
