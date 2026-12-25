@@ -14,7 +14,26 @@ namespace QuestApp.Media
         private int _selectedIndex = -1;
         private Coroutine _loadRoutine;
         private bool _paused;
+        private bool _autoAdvancePending;
         private string _status = "Nenhum áudio importado.";
+
+        private void Update()
+        {
+            if (_audioSource == null || _paused || _loadRoutine != null ||
+                _audioSource.clip == null || _audioSource.isPlaying || _autoAdvancePending)
+                return;
+
+            if (_audioSource.time >= _audioSource.clip.length - 0.08f)
+            {
+                _autoAdvancePending = true;
+                if (_tracks.Length > 1)
+                    PlayNext();
+                else
+                    Stop();
+
+                _autoAdvancePending = false;
+            }
+        }
 
         public string StatusText
         {
@@ -206,6 +225,7 @@ namespace QuestApp.Media
                 _audioSource.Stop();
 
             _paused = false;
+            _autoAdvancePending = false;
             SetMessage("Reprodução parada.");
         }
 
