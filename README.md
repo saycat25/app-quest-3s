@@ -4,24 +4,24 @@ Aplicativo de realidade virtual independente para execução nativa no Meta Ques
 
 ## Estado do projeto
 
-O repositório contém uma fundação Unity e uma primeira implementação do shell imersivo, incluindo:
+O repositório contém uma base Unity com uma primeira implementação do aplicativo:
 
 - ambiente 3D procedural e painel espacial;
 - câmera XR com pose do HMD;
-- raios de interação, gatilho para seleção e botão secundário para voltar;
-- navegação por páginas e catálogo de módulos;
+- raios de interação, gatilho para selecionar e botão secundário para voltar;
+- navegação entre páginas e catálogo modular;
 - relógio, data e informações básicas do dispositivo quando fornecidas pelas APIs;
 - preferências locais de tema e escala;
-- importação de áudio pelo seletor de documentos Android para o armazenamento privado do app;
-- reprodução local de áudio com controles básicos (MP3, WAV e OGG);
-- ferramenta do Editor para gerar a cena inicial e solicitar uma build Android;
-- verificação estática de arquivos e manifesto.
+- importação de áudio pelo seletor de documentos Android, sem acesso amplo ao armazenamento;
+- reprodução local de áudio MP3, WAV e OGG com controles básicos;
+- configuração automática de URP e ferramenta do Editor para gerar a cena e solicitar uma build Android;
+- verificação estática de estrutura, manifesto e XML.
 
-**Ainda não é uma versão final pronta para distribuição.** O projeto precisa ser aberto no Unity, configurado para OpenXR/Meta Quest, compilado e testado em um Quest 3S real. Spotify, letras sincronizadas, clima, hand tracking, tracking corporal avançado e outras integrações externas ainda não estão implementados.
+**Ainda não é uma versão final pronta para distribuição.** O projeto precisa ser aberto no Unity, configurado para OpenXR/Meta Quest, compilado e testado em um Quest 3S real. Spotify, letras sincronizadas, clima, hand tracking e tracking corporal avançado ainda não estão implementados.
 
 ## Abrir o projeto
 
-Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Depois siga [Unity Setup](UnityProject/docs/UNITY_SETUP.md) e [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
+Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Siga [Unity Setup](UnityProject/docs/UNITY_SETUP.md) e [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 
 ## Documentação
 
@@ -35,12 +35,14 @@ Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Depois
 ## Tecnologia-base
 
 - Unity 6.1+
+- Universal Render Pipeline 17.1.0
 - Unity OpenXR Plugin 1.15.1
+- Meta XR All-in-One SDK 210.0
 - Unity Input System 1.14.2
 - XR Plug-in Management 4.5.0
 - Android ARM64 / IL2CPP
 
-As versões dos pacotes estão declaradas em `UnityProject/Packages/manifest.json`. A configuração XR precisa ser habilitada e verificada no Editor conforme os passos da documentação da Meta.
+As versões estão declaradas em `UnityProject/Packages/manifest.json`. A configuração XR precisa ser habilitada e verificada no Editor conforme as instruções atuais da Meta.
 
 ## Validação
 
