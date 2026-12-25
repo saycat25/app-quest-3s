@@ -23,6 +23,7 @@ Atualizado em 25 de dezembro de 2026.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
 - Plugin Android com namespace Gradle explícito, sem dependência de compilação direta com classes Unity e callbacks por reflexão em runtime.
 - Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP e solicitar build Android.
+- Cinco testes Edit Mode para normalização, persistência, migração de configurações antigas, valores padrão e rejeição de nulo.
 - Validador estático e workflow de CI.
 
 ## Ainda não implementado
@@ -41,6 +42,6 @@ Atualizado em 25 de dezembro de 2026.
 
 ## Verificações obrigatórias
 
-O código precisa ser importado e compilado pelo Unity Editor. O Package Manager precisa resolver as dependências Meta XR; o OpenXR precisa ser habilitado e validado nos perfis Standalone e Android/Meta Quest; o Project Setup Tool precisa ser revisado. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
+O código precisa ser importado e compilado pelo Unity Editor. Os cinco testes Edit Mode também precisam ser executados no Test Runner; eles foram escritos, mas ainda não foram executados nesta sessão. O Package Manager precisa resolver as dependências Meta XR; o OpenXR precisa ser habilitado e validado nos perfis Standalone e Android/Meta Quest; o Project Setup Tool precisa ser revisado. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
 
 A validação estática do GitHub Actions não compila C#, não configura OpenXR e não comprova funcionamento no headset.
