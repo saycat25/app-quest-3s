@@ -35,7 +35,7 @@ namespace QuestApp.Modules
                     AppModuleId.Media,
                     "MÍDIA",
                     "EM IMPLEMENTAÇÃO",
-                    "Biblioteca e reprodução de mídia local. A camada visual está criada; importação e playback ainda precisam ser implementados."),
+                    "Importa e reproduz arquivos MP3, WAV e OGG do armazenamento privado do aplicativo; streaming e biblioteca avançada ainda não estão disponíveis."),
 
                 new AppModuleDefinition(
                     AppModuleId.Device,
