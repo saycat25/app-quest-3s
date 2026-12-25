@@ -22,7 +22,7 @@ Atualizado em 25 de dezembro de 2026.
 - Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, progresso e controles de volume.
 - Plugin Android sem dependência de compilação direta com classes Unity, com callbacks por reflexão em runtime.
-- Menu do Editor para configurar URP, gerar cena e solicitar build Android.
+- Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP e solicitar build Android.
 - Validador estático e workflow de CI.
 
 ## Ainda não implementado
