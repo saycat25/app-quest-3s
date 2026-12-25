@@ -213,6 +213,7 @@ required_app_markers = [
     "CreateOrbitalEnvironment();",
     "CreatePanelDecorations();",
     "CreateAmbientStarField(starMaterial);",
+    "APONTE + GATILHO: SELECIONAR",
     "private void RecenterInterface()",
     'CreateButton("RECENTRALIZAR"',
     "RecenterInterface();",
