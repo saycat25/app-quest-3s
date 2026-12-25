@@ -1,33 +1,23 @@
 # App Quest 3S
 
-Aplicativo VR independente, desenvolvido para execução nativa no Meta Quest 3S.
+Aplicativo de realidade virtual independente para execução nativa no Meta Quest 3S. O produto tem interface e ferramentas próprias; não é um companheiro virtual, assistente, mod do VRChat ou cliente dependente de PC.
 
-## Visão do produto
+## Estado atual
 
-Este projeto é um **aplicativo**, com identidade, ambiente imersivo e funcionalidades próprias. Não é um companheiro virtual, assistente, mod do VRChat ou painel dependente de PC.
+O repositório agora inclui uma base de projeto Unity e uma primeira implementação do shell imersivo:
+- ambiente 3D procedural;
+- câmera XR com Tracked Pose Driver;
+- raios de seleção para os controles;
+- páginas de navegação e catálogo de módulos;
+- relógio e informações básicas do dispositivo, quando disponibilizadas;
+- configurações locais de tema e escala;
+- ferramenta do Editor para gerar cena inicial e solicitar build Android.
 
-O aplicativo deve funcionar diretamente no headset. Um computador será necessário apenas para desenvolvimento, compilação, depuração e instalação de builds de teste.
+**Ainda não é uma versão final pronta para distribuição.** A configuração OpenXR precisa ser confirmada no Unity, e o projeto ainda precisa ser compilado e testado no Quest 3S. Mídia, streaming, letras, clima, tracking corporal e integrações externas seguem em aberto.
 
-## Plataforma e tecnologia-base
+## Abrir o projeto
 
-- Dispositivo inicial: Meta Quest 3S.
-- Sistema: Meta Horizon OS (base Android).
-- Engine: Unity 6.1 ou superior.
-- XR: Unity OpenXR Plugin, seguindo a recomendação atual da Meta.
-- SDKs específicos: Meta XR SDK quando um recurso exigir APIs próprias do Horizon OS.
-- Arquitetura: módulos independentes, com interfaces claras entre apresentação, lógica e serviços de plataforma.
-- Distribuição de desenvolvimento: build Android ARM64.
-
-As versões finais dos pacotes serão fixadas quando o projeto Unity for inicializado e validado no ambiente de desenvolvimento. Não serão inventadas versões de dependências.
-
-## Princípios
-
-1. **Standalone real:** nenhuma funcionalidade essencial deve exigir um PC ligado.
-2. **Produto independente:** o app mantém sua própria navegação, conteúdo e identidade.
-3. **Modularidade:** cada funcionalidade pode ser desenvolvida, testada e habilitada separadamente.
-4. **Compatibilidade verificável:** recursos dependentes de APIs do sistema ou serviços externos só serão anunciados depois de validados no Quest 3S.
-5. **Privacidade:** dados e configurações ficam locais por padrão; serviços online serão opcionais e transparentes.
-6. **Desempenho:** interface e efeitos devem respeitar os limites térmicos, de memória e de bateria do headset.
+Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Depois siga [Unity Setup](UnityProject/docs/UNITY_SETUP.md) e [Implementation Status](docs/IMPLEMENTATION_STATUS.md).
 
 ## Documentação
 
@@ -35,14 +25,19 @@ As versões finais dos pacotes serão fixadas quando o projeto Unity for inicial
 - [Arquitetura técnica](docs/TECHNICAL_ARCHITECTURE.md)
 - [Matriz de funcionalidades](docs/FEATURE_MATRIX.md)
 - [Plano de desenvolvimento](docs/ROADMAP.md)
+- [Estado real da implementação](docs/IMPLEMENTATION_STATUS.md)
+- [Configuração do Unity e geração do APK](UnityProject/docs/UNITY_SETUP.md)
 
-## Estado atual
+## Tecnologia-base
 
-**Fase: definição e fundação técnica.** O repositório foi iniciado com a especificação do produto e as decisões arquiteturais. A próxima etapa é criar o projeto Unity, configurar OpenXR para Quest e entregar o primeiro ambiente interativo executável.
+- Unity 6.1+
+- Unity OpenXR Plugin 1.15.1
+- Unity Input System 1.14.2
+- XR Plug-in Management 4.5.0
+- Android ARM64 / IL2CPP
 
-## Referências oficiais
+As versões de pacotes são declaradas no manifesto do projeto. A configuração do runtime OpenXR deve ser validada no Editor, seguindo a documentação da Meta.
 
-- [Desenvolvimento Unity para Meta VR](https://developers.meta.com/vr/documentation/unity/unity-development-overview/)
-- [Compatibilidade Unity e OpenXR](https://developers.meta.com/vr/documentation/unity/unity-and-openxr-compatibility/)
-- [XR Plugin Management para Meta VR](https://developers.meta.com/vr/documentation/unity/unity-xr-plugin/)
-- [Requisitos de desenvolvimento](https://developers.meta.com/vr/documentation/unity/unity-development-requirements/)
+## Validação
+
+O workflow do GitHub executa verificações estáticas dos arquivos e do manifesto. Isso não substitui a compilação C#, a geração do APK ou testes no hardware real.
