@@ -13,7 +13,8 @@ Estados:
 | XR | Pose do HMD | P0 | Implementado no repositório | Requer OpenXR e Input System configurados |
 | Navegação | Seleção e voltar pelos controles | P0 | Implementado no repositório | Gatilho e botão secundário |
 | Build | ARM64, IL2CPP, Android API 32/34 | P0 | Implementado no repositório | Valores de base configurados pelo Editor script |
-| Dados | Preferências locais | P0 | Implementado no repositório | Tema e escala em JSON |
+| Dados | Preferências locais | P0 | Implementado no repositório | Tema, escala e háptica em JSON |
+| Qualidade | Testes Edit Mode para SettingsStore e AppSettings | P0 | Implementado no repositório | Cinco testes escritos; ainda não executados no Unity Test Runner |
 | Informação | Relógio, data, dia da semana e fuso | P1 | Implementado no repositório | Atualização em tempo real e sem internet |
 | Dispositivo | Modelo, sistema, bateria, controladores e conectividade | P1 | Implementado no repositório | Somente valores expostos pelas APIs; não mostra SSID ou dados privados |
 | Monitor | FPS do app, refresh rate, GPU time e frames perdidos | P1 | Implementado no repositório | Estatísticas opcionais do XR runtime; podem ficar indisponíveis |
