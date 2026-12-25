@@ -57,6 +57,7 @@ namespace QuestApp.Editor
             }
 
             GraphicsSettings.defaultRenderPipeline = pipeline;
+            QualitySettings.renderPipeline = pipeline;
             PlayerSettings.colorSpace = ColorSpace.Linear;
 
             EditorUtility.SetDirty(rendererData);
