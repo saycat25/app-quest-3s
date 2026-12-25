@@ -15,8 +15,33 @@ namespace QuestApp.Editor
         private const string ScenePath = "Assets/App/Scenes/Main.unity";
         private const string OutputPath = "Builds/AppQuest3S.apk";
         private const string RenderingFolder = "Assets/App/Settings/Rendering";
+        private const string ResourcesFolder = "Assets/App/Resources";
+        private const string BaseMaterialPath = ResourcesFolder + "/AppBaseMaterial.mat";
         private const string RendererPath = RenderingFolder + "/QuestRenderer.asset";
         private const string PipelinePath = RenderingFolder + "/QuestURP.asset";
+
+        private static void EnsureBaseMaterial()
+        {
+            if (!AssetDatabase.IsValidFolder(ResourcesFolder))
+                AssetDatabase.CreateFolder("Assets/App", "Resources");
+
+            Material baseMaterial = AssetDatabase.LoadAssetAtPath<Material>(BaseMaterialPath);
+            if (baseMaterial != null)
+                return;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                throw new System.InvalidOperationException(
+                    "URP Lit shader was not found. Resolve the URP package before generating the Quest project.");
+
+            baseMaterial = new Material(shader)
+            {
+                name = "App Base Material"
+            };
+
+            AssetDatabase.CreateAsset(baseMaterial, BaseMaterialPath);
+            EditorUtility.SetDirty(baseMaterial);
+        }
 
         [MenuItem("App Quest 3S/Configure URP for Quest")]
         public static void ConfigureUrpForQuest()
@@ -55,6 +80,8 @@ namespace QuestApp.Editor
                 pipeline.shadowDistance = 0f;
                 AssetDatabase.CreateAsset(pipeline, PipelinePath);
             }
+
+            EnsureBaseMaterial();
 
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
