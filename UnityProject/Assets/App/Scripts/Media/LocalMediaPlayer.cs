@@ -227,6 +227,24 @@ namespace QuestApp.Media
             SetMessage("Volume ajustado.");
         }
 
+        public void SeekRelative(float seconds)
+        {
+            if (_audioSource == null || _audioSource.clip == null || _loadRoutine != null)
+            {
+                SetMessage("Carregue uma faixa antes de alterar a posição.");
+                return;
+            }
+
+            if (float.IsNaN(seconds) || float.IsInfinity(seconds))
+                return;
+
+            float lastSeekableTime = Mathf.Max(0f, _audioSource.clip.length - 0.05f);
+            float targetTime = Mathf.Clamp(_audioSource.time + seconds, 0f, lastSeekableTime);
+            _audioSource.time = targetTime;
+            _trackEndHandled = false;
+            SetMessage("Posição ajustada: " + FormatTime(targetTime));
+        }
+
         public void PlayNext()
         {
             if (_tracks.Length == 0)

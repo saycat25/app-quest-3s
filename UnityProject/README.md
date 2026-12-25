@@ -16,7 +16,7 @@ Depois, use o menu **App Quest 3S > Generate Starter Scene**. Esse comando cria 
 - Navegação entre Home, módulos, informações, dispositivo e configurações.
 - Preferências locais e dois temas.
 - Importação de áudio via seletor de documentos Android.
-- Reprodução de MP3, WAV e OGG, com Play/Pause, anterior/próxima e volume.
+- Reprodução de MP3, WAV e OGG, com Play/Pause, anterior/próxima, busca de ±10 segundos e volume.
 - Comandos do Editor para configurar URP, gerar a cena e solicitar build Android.
 
 ## Estrutura

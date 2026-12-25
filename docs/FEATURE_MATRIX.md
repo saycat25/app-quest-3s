@@ -22,7 +22,7 @@ Estados:
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
 | Mídia | Playback local | P1 | Implementado no repositório | AudioClip comprimido em memória; falta validar no Quest |
 | Mídia | Biblioteca paginada e seleção direta | P1 | Implementado no repositório | Lista local de faixas com navegação e seleção por controle VR |
-| Mídia | Play/Pause, anterior/próxima, parar e volume | P1 | Implementado no repositório | Interface básica; sem playlist visual avançada |
+| Mídia | Play/Pause, anterior/próxima, busca ±10 s, parar e volume | P1 | Implementado no repositório | Interface básica; sem playlist visual avançada |
 | Mídia | Capas, metadados e busca na biblioteca | P2 | Não implementado | Próxima evolução do módulo |
 | Mídia | Streaming e letras sincronizadas | P2 | Em investigação | Dependem de API oficial, autenticação e direitos aplicáveis |
 | Informação | Clima | P2 | Em investigação | Provedor online e conectividade |

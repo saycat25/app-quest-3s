@@ -752,7 +752,7 @@ namespace QuestApp
                 case Page.Integrations: DrawIntegrations(); break;
             }
 
-            if (page != Page.MediaLibrary)
+            if (page != Page.MediaLibrary && page != Page.Media)
             {
                 float footerY = page == Page.Media ? -0.73f : -0.64f;
                 CreateText("QUEST 3S  •  STANDALONE  •  v" + Application.version, new Vector3(0f, footerY, 0.055f), 30, 0.00105f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
@@ -842,12 +842,22 @@ namespace QuestApp
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPause();
             });
-            CreateButton("ANTERIOR", new Vector3(-0.49f, -0.47f, 0.055f), new Vector2(0.9f, 0.15f), () =>
+            CreateButton("ANT.", new Vector3(-0.77f, -0.47f, 0.055f), new Vector2(0.48f, 0.15f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPrevious();
             });
-            CreateButton("PRÓXIMA", new Vector3(0.49f, -0.47f, 0.055f), new Vector2(0.9f, 0.15f), () =>
+            CreateButton("-10S", new Vector3(-0.25f, -0.47f, 0.055f), new Vector2(0.42f, 0.15f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.SeekRelative(-10f);
+            });
+            CreateButton("+10S", new Vector3(0.25f, -0.47f, 0.055f), new Vector2(0.42f, 0.15f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.SeekRelative(10f);
+            });
+            CreateButton("PRÓX.", new Vector3(0.77f, -0.47f, 0.055f), new Vector2(0.48f, 0.15f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayNext();

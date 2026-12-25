@@ -271,12 +271,15 @@ if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
 if "PlayNext();" not in media_player or "_trackEndHandled" not in media_player:
     raise SystemExit("Local playlist automatic advance logic is missing.")
-for marker in ("PlayPrevious", "AdjustVolume", "public void Stop()"):
+for marker in ("PlayPrevious", "AdjustVolume", "SeekRelative", "public void Stop()"):
     if marker not in media_player:
         raise SystemExit(f"Local media controls are missing: {marker}")
 
 if 'CreateButton("PARAR"' not in app_bootstrap:
     raise SystemExit("The immersive media interface is missing the stop button.")
+for marker in ('CreateButton("-10S"', 'CreateButton("+10S"', "page != Page.MediaLibrary && page != Page.Media"):
+    if marker not in app_bootstrap:
+        raise SystemExit(f"Immersive media seeking/footer layout is missing: {marker}")
 for marker in ("private void DrawMediaLibrary()", "case Page.MediaLibrary: DrawMediaLibrary(); break;",
                'CreateButton("ABRIR BIBLIOTECA"', "_mediaPlayer.SelectTrack(trackIndex)",
                "private static string ShortenTrackName"):
