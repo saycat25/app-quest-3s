@@ -243,6 +243,8 @@ required_app_markers = [
     "TryGetDroppedFrameCount",
     'Resources.Load<Material>("AppBaseMaterial")',
     "private static string GetNetworkStatus()",
+    "private static string GetSessionDuration()",
+    "TEMPO DA SESSÃO",
     "_raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack, _settings.hapticsEnabled)",
     "_raycaster.SetHapticsEnabled(_settings.hapticsEnabled)",
 ]

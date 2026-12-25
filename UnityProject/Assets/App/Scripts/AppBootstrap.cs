@@ -1113,9 +1113,19 @@ namespace QuestApp
                    "\nMEMÓRIA GRÁFICA (INFO): " + graphicsMemory +
                    "\nRAM TOTAL (INFO): " + memory +
                    "\nREDE: " + network +
+                   "\nTEMPO DA SESSÃO: " + GetSessionDuration() +
                    "\nFPS DO APP: " + Mathf.RoundToInt(_smoothedFramesPerSecond) +
                    "\n" + displayInfo +
                    "\n\nMétricas dependem das APIs que o runtime expõe.";
+        }
+
+        private static string GetSessionDuration()
+        {
+            TimeSpan elapsed = TimeSpan.FromSeconds(Math.Max(0d, Time.realtimeSinceStartupAsDouble));
+            int totalHours = (int)Math.Floor(elapsed.TotalHours);
+            return totalHours.ToString("00", CultureInfo.InvariantCulture) + ":" +
+                   elapsed.Minutes.ToString("00", CultureInfo.InvariantCulture) + ":" +
+                   elapsed.Seconds.ToString("00", CultureInfo.InvariantCulture);
         }
 
         private void UpdateXrTelemetry()

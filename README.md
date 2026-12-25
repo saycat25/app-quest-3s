@@ -10,7 +10,7 @@ O repositório contém uma base Unity com uma primeira implementação do aplica
 - câmera XR com pose do HMD;
 - raios de interação, gatilho para selecionar, botão secundário para voltar e recentralização da interface;
 - navegação entre páginas e catálogo modular;
-- relógio, data e informações básicas do dispositivo quando fornecidas pelas APIs;
+- relógio, data, tempo de sessão e informações básicas do dispositivo quando fornecidas pelas APIs;
 - preferências locais de tema e escala;
 - importação de áudio pelo seletor de documentos Android, sem acesso amplo ao armazenamento;
 - biblioteca de áudio local paginada, seleção direta de faixas, reprodução MP3/WAV/OGG, controle de volume e avanço/retrocesso de 10 segundos;

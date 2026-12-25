@@ -17,7 +17,7 @@ Atualizado em 25 de dezembro de 2026.
 - Raios de interação para controles Touch, fim do raio no ponto de colisão, hover independente para os dois controles, seleção pelo gatilho com háptica configurável e ação voltar pelo botão secundário.
 - Páginas Home, Módulos, Mídia, Dispositivo, Informações, Integrações e Configurações.
 - Relógio, data, dia da semana, fuso UTC e conectividade local atualizados em tempo real.
-- Modelo, sistema, bateria e controladores quando fornecidos pelas APIs; CPU/GPU e memória reportadas; FPS medido pelo app; taxa de atualização e tempo de GPU quando suportados pelo runtime; frames perdidos coletados a cada frame para evitar perda de amostras. Frequência e memória são valores reportados pelo sistema, não medição de carga em tempo real.
+- Modelo, sistema, bateria e controladores quando fornecidos pelas APIs; tempo de sessão desde a inicialização do app; CPU/GPU e memória reportadas; FPS medido pelo app; taxa de atualização e tempo de GPU quando suportados pelo runtime; frames perdidos coletados a cada frame para evitar perda de amostras. Frequência e memória são valores reportados pelo sistema, não medição de carga em tempo real.
 - Importação de áudio por Android ACTION_OPEN_DOCUMENT para o armazenamento privado do app; biblioteca VR paginada, seleção direta de faixa e atualização automática após importação.
 - Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, busca de ±10 segundos, avanço automático, progresso e controles de volume.

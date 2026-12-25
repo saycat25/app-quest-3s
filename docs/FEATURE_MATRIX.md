@@ -16,7 +16,7 @@ Estados:
 | Dados | Preferências locais | P0 | Implementado no repositório | Tema, escala e háptica em JSON |
 | Qualidade | Testes Edit Mode para SettingsStore, AppSettings e catálogo de módulos | P0 | Implementado no repositório | Quinze testes/casos escritos; ainda não executados no Unity Test Runner |
 | Informação | Relógio, data, dia da semana e fuso | P1 | Implementado no repositório | Atualização em tempo real e sem internet |
-| Dispositivo | Modelo, sistema, bateria, controladores e conectividade | P1 | Implementado no repositório | Somente valores expostos pelas APIs; não mostra SSID ou dados privados |
+| Dispositivo | Modelo, sistema, bateria, controladores, conectividade e tempo de sessão | P1 | Implementado no repositório | Tempo da sessão medido pelo relógio monotônico do app; dados do dispositivo limitados às APIs expostas |
 | Monitor | FPS do app, refresh rate, GPU time e frames perdidos | P1 | Implementado no repositório | Estatísticas opcionais do XR runtime; podem ficar indisponíveis |
 | Personalização | Dois temas, escala de UI e háptica | P1 | Implementado no repositório | Preferências locais; háptica pode ser desativada |
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
