@@ -49,7 +49,7 @@ Os nomes e a localização de algumas opções podem variar entre versões do Un
 3. Selecione Generate Starter Scene. Esse comando também garante que a configuração URP exista, cria Assets/App/Scenes/Main.unity e registra a cena em Build Settings.
 4. O comando configura o identificador de aplicação, Android ARM64 e IL2CPP. Na tela de Configurações do app há também um controle para recentralizar o painel na direção atual do headset.
 
-Os assets URP são gravados em Assets/App/Settings/Rendering. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real. O ambiente combina os pontos luminosos em uma malha para reduzir objetos e renderers independentes.
+Os assets URP são gravados em Assets/App/Settings/Rendering. O gerador também cria Assets/App/Resources/AppBaseMaterial.mat, que preserva o shader URP Lit no build e serve como base dos materiais do ambiente. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real. O ambiente combina os pontos luminosos em uma malha para reduzir objetos e renderers independentes.
 
 O gerador aplica minSdkVersion 32 e targetSdkVersion 34 conforme a tabela atual da Meta para apps imersivos. A Meta recomenda mínimo 32, aceita atualmente 29–34 e define API 34 como alvo para novos apps criados no Developer Dashboard a partir de 15 de janeiro de 2027.
 
