@@ -12,6 +12,9 @@ Este projeto ainda está em desenvolvimento. Entradas descrevem o estado do cód
 - Relógio e informações locais.
 - Preferências locais de tema, escala e háptica.
 - Importação, navegação e reprodução de arquivos de áudio locais.
+- Controles de faixa, volume e busca de 10 segundos para frente/trás.
+- Exibição da versão do aplicativo na interface.
+- Normalização defensiva de valores inválidos nas preferências.
 - Testes Edit Mode para configurações, catálogo de módulos e botões.
 - Scripts do Editor para configurar URP, gerar cena e compilar APK.
 
