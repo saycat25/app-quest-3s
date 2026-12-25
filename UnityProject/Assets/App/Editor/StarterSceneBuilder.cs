@@ -21,6 +21,15 @@ namespace QuestApp.Editor
         [MenuItem("App Quest 3S/Configure URP for Quest")]
         public static void ConfigureUrpForQuest()
         {
+            EnsureUrpConfigured();
+            EditorUtility.DisplayDialog(
+                "App Quest 3S",
+                "URP foi configurado como pipeline padrão. Revise os ajustes XR e o Project Setup Tool da Meta antes de compilar.",
+                "OK");
+        }
+
+        private static UniversalRenderPipelineAsset EnsureUrpConfigured()
+        {
             if (!AssetDatabase.IsValidFolder("Assets/App/Settings"))
                 AssetDatabase.CreateFolder("Assets/App", "Settings");
 
@@ -54,17 +63,13 @@ namespace QuestApp.Editor
             EditorUtility.SetDirty(pipeline);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-
-            EditorUtility.DisplayDialog(
-                "App Quest 3S",
-                "URP foi configurado como pipeline padrão. Revise os ajustes XR e o Project Setup Tool da Meta antes de compilar.",
-                "OK");
+            return pipeline;
         }
 
         [MenuItem("App Quest 3S/Generate Starter Scene")]
         public static void GenerateStarterScene()
         {
-            ConfigureUrpForQuest();
+            EnsureUrpConfigured();
             Directory.CreateDirectory("Assets/App/Scenes");
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -98,6 +103,8 @@ namespace QuestApp.Editor
         [MenuItem("App Quest 3S/Build Android APK")]
         public static void BuildAndroidApk()
         {
+            EnsureUrpConfigured();
+
             string[] scenes = System.Array.ConvertAll(
                 System.Array.FindAll(EditorBuildSettings.scenes, scene => scene.enabled),
                 scene => scene.path);
