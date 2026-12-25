@@ -4,45 +4,43 @@ Atualizado em 25 de dezembro de 2026.
 
 ## Implementado no repositório
 
-- Projeto Unity separado em UnityProject.
-- Manifesto inicial de pacotes para Input System, XR Plug-in Management e OpenXR.
+- Projeto Unity independente para Quest 3S.
+- Manifesto com Meta XR All-in-One 210.0, Unity OpenXR 1.15.1, Input System 1.14.2, XR Plug-in Management 4.5.0 e URP 17.1.0.
+- Registry scoped da Meta XR configurado no manifesto.
 - Assembly definition de runtime.
-- Modelo de preferências locais em JSON, com normalização e gravação usando arquivo temporário.
-- Paleta de dois temas.
-- Catálogo modular com estados explícitos.
-- Shell espacial procedural e iluminação simples.
+- Modelo de preferências locais em JSON e gravação em arquivo temporário.
+- Dois temas e escala de interface salvos localmente.
+- Catálogo de módulos.
+- Shell espacial procedural.
+- Gerador do pipeline URP mobile e configuração padrão do projeto.
 - Câmera XR com Tracked Pose Driver e pose do HMD.
-- Raios de interação para os controles Touch, com seleção pelo gatilho.
-- Navegação por botão secundário dos controles.
+- Raios de interação para controles Touch, seleção pelo gatilho e ação voltar pelo botão secundário.
 - Páginas Home, Módulos, Mídia, Dispositivo, Informações, Integrações e Configurações.
 - Relógio e data locais.
-- Modelo e sistema do dispositivo e níveis de bateria quando fornecidos pelas APIs.
-- Preferências de tema e escala salvas localmente.
-- Importação de arquivos de áudio via Android ACTION_OPEN_DOCUMENT, com cópia para o armazenamento privado.
-- Filtro de extensão e limite de importação de 100 MB por arquivo.
-- Reprodução local de MP3, WAV e OGG com controles básicos Play/Pause, Next e Stop.
-- Plugin Android para abrir o seletor de áudio e notificar o Unity.
-- Menu do Editor para gerar cena e solicitar build Android.
-- Validador estático de estrutura, manifesto e XML.
-- Workflow de CI para executar as verificações estáticas.
+- Modelo, sistema e níveis de bateria quando fornecidos pelas APIs.
+- Importação de áudio por Android ACTION_OPEN_DOCUMENT para o armazenamento privado do app.
+- Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
+- Playback local, Play/Pause, faixa anterior/próxima, progresso e controles de volume.
+- Plugin Android sem dependência de compilação direta com classes Unity, com callbacks por reflexão em runtime.
+- Menu do Editor para configurar URP, gerar cena e solicitar build Android.
+- Validador estático e workflow de CI.
 
 ## Ainda não implementado
 
-- Interface refinada de biblioteca musical com capas, playlists e busca.
-- Controle de volume e faixa anterior.
-- Reprodução em background com política de áudio do sistema.
-- Integrações autenticadas com serviços de streaming.
+- Biblioteca musical avançada com capas, busca, playlists e metadados.
+- Reprodução contínua em background conforme política de áudio do sistema.
+- Integrações de streaming autenticadas.
 - Letras sincronizadas.
 - Provedor de clima e localização.
 - Hand tracking.
-- Recursos de rastreamento corporal avançado.
-- Métricas privadas de CPU/GPU/temperatura que não sejam expostas por APIs públicas.
+- Rastreamento corporal avançado.
+- Métricas privadas de CPU/GPU/temperatura não expostas por APIs públicas.
 - Onboarding, acessibilidade avançada e gerenciamento completo de perfis.
 - Sistema de atualizações e relatórios de falhas.
 - Identidade visual final, ícone e materiais de loja.
 
 ## Verificações obrigatórias
 
-O código precisa ser importado e compilado pelo Unity Editor. A configuração OpenXR precisa ser habilitada e verificada no perfil Android/Meta Quest. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
+O código precisa ser importado e compilado pelo Unity Editor. O Package Manager precisa resolver as dependências Meta XR; o OpenXR precisa ser habilitado e validado nos perfis Standalone e Android/Meta Quest; o Project Setup Tool precisa ser revisado. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
 
-A validação estática do GitHub Actions não compila C#, não configura OpenXR e não comprova o funcionamento no headset.
+A validação estática do GitHub Actions não compila C#, não configura OpenXR e não comprova funcionamento no headset.
