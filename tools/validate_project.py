@@ -49,10 +49,20 @@ expected_dependencies = {
     "com.unity.xr.openxr",
     "com.unity.modules.unitywebrequest",
     "com.unity.modules.unitywebrequestaudio",
+    "com.unity.render-pipelines.universal",
+    "com.meta.xr.sdk.all",
 }
 missing_dependencies = sorted(expected_dependencies.difference(dependencies))
 if missing_dependencies:
     raise SystemExit("Missing Unity dependencies: " + ", ".join(missing_dependencies))
+
+registry_found = any(
+    registry.get("url") == "https://npm.developer.oculus.com"
+    and "com.meta.xr.sdk" in registry.get("scopes", [])
+    for registry in manifest.get("scopedRegistries", [])
+)
+if not registry_found:
+    raise SystemExit("Meta XR scoped registry is missing from the Unity manifest.")
 
 version_text = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text(encoding="utf-8")
 if "m_EditorVersion:" not in version_text:
@@ -64,6 +74,15 @@ try:
 except ET.ParseError as exc:
     raise SystemExit(f"Invalid Android plugin manifest: {exc}") from exc
 
+editor_builder = (PROJECT / "Assets" / "App" / "Editor" / "StarterSceneBuilder.cs").read_text(encoding="utf-8")
+for marker in (
+    "UniversalRenderPipelineAsset.Create(rendererData)",
+    "GraphicsSettings.defaultRenderPipeline = pipeline",
+    "ConfigureUrpForQuest();",
+):
+    if marker not in editor_builder:
+        raise SystemExit(f"Starter scene builder is missing URP setup: {marker}")
+
 app_bootstrap = (PROJECT / "Assets" / "App" / "Scripts" / "AppBootstrap.cs").read_text(encoding="utf-8")
 required_app_markers = [
     "TrackedPoseDriver.TrackingType.RotationAndPosition",
@@ -71,12 +90,16 @@ required_app_markers = [
     "HandleControllerBack",
     "InitializeMediaModule",
     "MediaFilePicker.OpenAudioPicker",
+    "CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, 0.035f))",
 ]
 for marker in required_app_markers:
     if marker not in app_bootstrap:
         raise SystemExit(f"AppBootstrap is missing expected integration: {marker}")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
+if "import com.unity3d.player.UnityPlayer;" in media_java:
+    raise SystemExit("Android library should not compile against UnityPlayer directly.")
+
 for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 1024L"):
     if marker not in media_java:
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
