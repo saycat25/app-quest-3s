@@ -10,6 +10,7 @@ namespace QuestApp.XR
         private sealed class RayState
         {
             public XRNode Node;
+            public int PointerId;
             public LineRenderer Line;
             public WorldButton Hovered;
             public bool TriggerWasPressed;
@@ -54,7 +55,7 @@ namespace QuestApp.XR
             line.sharedMaterial = material;
             line.enabled = false;
 
-            return new RayState { Node = node, Line = line };
+            return new RayState { Node = node, PointerId = (int)node, Line = line };
         }
 
         private void Update()
@@ -86,16 +87,18 @@ namespace QuestApp.XR
 
             state.Line.enabled = true;
             state.Line.SetPosition(0, origin);
-            state.Line.SetPosition(1, origin + direction * rayLength);
 
+            Vector3 rayEnd = origin + direction * rayLength;
             WorldButton target = null;
             if (Physics.Raycast(new Ray(origin, direction), out RaycastHit hit, rayLength, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
+                rayEnd = hit.point;
                 target = hit.collider.GetComponent<WorldButton>();
                 if (target == null)
                     target = hit.collider.GetComponentInParent<WorldButton>();
             }
 
+            state.Line.SetPosition(1, rayEnd);
             SetHovered(state, target);
 
             bool triggerPressed = false;
@@ -120,21 +123,21 @@ namespace QuestApp.XR
                 return;
 
             if (state.Hovered != null)
-                state.Hovered.SetHovered(false);
+                state.Hovered.SetPointerHover(state.PointerId, false);
 
             state.Hovered = target;
 
             if (state.Hovered != null)
-                state.Hovered.SetHovered(true);
+                state.Hovered.SetPointerHover(state.PointerId, true);
         }
 
         private void OnDestroy()
         {
             if (_left != null && _left.Hovered != null)
-                _left.Hovered.SetHovered(false);
+                _left.Hovered.SetPointerHover(_left.PointerId, false);
 
             if (_right != null && _right.Hovered != null)
-                _right.Hovered.SetHovered(false);
+                _right.Hovered.SetPointerHover(_right.PointerId, false);
         }
     }
 }
