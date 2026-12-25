@@ -22,7 +22,7 @@ Atualizado em 25 de dezembro de 2026.
 - Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
 - Plugin Android com namespace Gradle explícito, sem dependência de compilação direta com classes Unity e callbacks por reflexão em runtime.
-- Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP e solicitar build Android.
+- Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP, definir versão 0.1.0 e solicitar build Android.
 - Quatorze testes/casos Edit Mode escritos: cinco para normalização, persistência, migração e valores padrão; seis para integridade, unicidade e busca do catálogo de módulos; e dois para callbacks de botões e hover simultâneo de controles. Ainda não foram executados no Unity Test Runner.
 - Validador estático e workflow de CI.
 
@@ -39,6 +39,10 @@ Atualizado em 25 de dezembro de 2026.
 - Onboarding, acessibilidade avançada e gerenciamento completo de perfis.
 - Sistema de atualizações e relatórios de falhas.
 - Identidade visual final, ícone e materiais de loja.
+
+## Versão
+
+O projeto usa o identificador inicial 0.1.0 (em desenvolvimento) e bundle version code 1. Veja [CHANGELOG](../CHANGELOG.md) e [Release Checklist](RELEASE_CHECKLIST.md).
 
 ## Verificações obrigatórias
 
