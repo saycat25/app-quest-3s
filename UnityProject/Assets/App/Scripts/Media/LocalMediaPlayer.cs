@@ -59,6 +59,29 @@ namespace QuestApp.Media
 
         private string LibraryPath => Path.Combine(Application.persistentDataPath, "Media");
 
+        public int TrackCount => _tracks.Length;
+        public int SelectedTrackIndex => _selectedIndex;
+
+        public string GetTrackName(int index)
+        {
+            if (index < 0 || index >= _tracks.Length)
+                return string.Empty;
+
+            return Path.GetFileNameWithoutExtension(_tracks[index]);
+        }
+
+        public void SelectTrack(int index)
+        {
+            if (index < 0 || index >= _tracks.Length)
+            {
+                SetMessage("Faixa inválida.");
+                return;
+            }
+
+            _selectedIndex = index;
+            LoadAndPlaySelected();
+        }
+
         public void Initialize(AudioSource source)
         {
             _audioSource = source;
