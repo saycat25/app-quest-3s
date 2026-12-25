@@ -660,9 +660,12 @@ namespace QuestApp
             if (_mediaPlayer == null)
                 return;
 
-            _mediaPlayer.AddImportedFile(path);
+            bool imported = _mediaPlayer.AddImportedFile(path);
             if (_mediaStatusText != null)
                 _mediaStatusText.text = _mediaPlayer.StatusText;
+
+            if (imported && _currentPage == Page.MediaLibrary)
+                ShowPage(Page.MediaLibrary);
         }
 
         public void HandleMediaImportMessage(string message)
