@@ -32,6 +32,7 @@ required_files = [
     PROJECT / "Assets" / "App" / "Editor" / "StarterSceneBuilder.cs",
     PROJECT / "docs" / "UNITY_SETUP.md",
     PLUGIN / "build.gradle",
+    PLUGIN / "proguard-rules.pro",
     PLUGIN / "src" / "main" / "AndroidManifest.xml",
     PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPicker.java",
     PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java",
@@ -171,7 +172,7 @@ if "m_EditorVersion:" not in version_text:
     raise SystemExit("ProjectVersion.txt does not declare an Editor version.")
 
 android_gradle = (PLUGIN / "build.gradle").read_text(encoding="utf-8")
-for marker in ('namespace "com.appquest3s.media"', "com.android.library", "unity.compileSdkVersion", "unity.javaCompatabilityVersion"):
+for marker in ('namespace "com.appquest3s.media"', "com.android.library", "unity.compileSdkVersion", "unity.javaCompatabilityVersion", "proguard-rules.pro"):
     if marker not in android_gradle:
         raise SystemExit(f"Android library build.gradle is missing: {marker}")
 
