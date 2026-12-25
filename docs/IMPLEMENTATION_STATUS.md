@@ -12,7 +12,7 @@ Atualizado em 25 de dezembro de 2026.
 - Dois temas e escala de interface salvos localmente; trocar tema reconstrói as cores do ambiente e do painel.
 - Catálogo de módulos.
 - Shell espacial procedural com malha combinada e animada para pontos luminosos, halos orbitais com movimento sutil e moldura holográfica; o campo visual acompanha a direção inicial do headset.
-- Gerador do pipeline URP mobile e configuração padrão do projeto.
+- Gerador do pipeline URP mobile, material-base em Resources para preservar o shader no APK e configuração padrão do projeto.
 - Câmera XR com Tracked Pose Driver, solicitação de origem Floor e pose do HMD.
 - Raios de interação para controles Touch, fim do raio no ponto de colisão, hover independente para os dois controles, seleção pelo gatilho com háptica configurável e ação voltar pelo botão secundário.
 - Páginas Home, Módulos, Mídia, Dispositivo, Informações, Integrações e Configurações.
