@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace QuestApp.UI
@@ -8,12 +8,12 @@ namespace QuestApp.UI
     {
         [SerializeField] private Renderer targetRenderer;
 
+        private readonly HashSet<int> _hoveringPointers = new HashSet<int>();
         private Material _normal;
         private Material _hover;
-        private Action _onPressed;
-        private bool _isHovered;
+        private System.Action _onPressed;
 
-        public void Initialize(Material normal, Material hover, Action onPressed)
+        public void Initialize(Material normal, Material hover, System.Action onPressed)
         {
             _normal = normal;
             _hover = hover;
@@ -25,12 +25,13 @@ namespace QuestApp.UI
             ApplyVisual();
         }
 
-        public void SetHovered(bool hovered)
+        public void SetPointerHover(int pointerId, bool hovered)
         {
-            if (_isHovered == hovered)
-                return;
+            if (hovered)
+                _hoveringPointers.Add(pointerId);
+            else
+                _hoveringPointers.Remove(pointerId);
 
-            _isHovered = hovered;
             ApplyVisual();
         }
 
@@ -44,14 +45,14 @@ namespace QuestApp.UI
             if (targetRenderer == null)
                 return;
 
-            Material selected = _isHovered && _hover != null ? _hover : _normal;
+            Material selected = _hoveringPointers.Count > 0 && _hover != null ? _hover : _normal;
             if (selected != null)
                 targetRenderer.sharedMaterial = selected;
         }
 
         private void OnDisable()
         {
-            _isHovered = false;
+            _hoveringPointers.Clear();
             ApplyVisual();
         }
     }
