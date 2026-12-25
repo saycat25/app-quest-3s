@@ -255,7 +255,12 @@ namespace QuestApp.Media
                 yield break;
             }
 
-            using (UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(url, audioType))
+            var downloadHandler = new DownloadHandlerAudioClip(url, audioType)
+            {
+                compressed = true
+            };
+
+            using (UnityWebRequest request = new UnityWebRequest(url, UnityWebRequest.kHttpVerbGET, downloadHandler, null))
             {
                 yield return request.SendWebRequest();
 
