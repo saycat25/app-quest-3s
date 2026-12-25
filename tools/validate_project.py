@@ -219,6 +219,7 @@ required_app_markers = [
     "TryGetDisplayRefreshRate",
     "TryGetAppGPUTimeLastFrame",
     "TryGetDroppedFrameCount",
+    'Resources.Load<Material>("AppBaseMaterial")',
     "private static string GetNetworkStatus()",
     "_raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack, _settings.hapticsEnabled)",
     "_raycaster.SetHapticsEnabled(_settings.hapticsEnabled)",
