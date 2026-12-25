@@ -34,7 +34,7 @@ namespace QuestApp.Modules
                 new AppModuleDefinition(
                     AppModuleId.Media,
                     "MÍDIA",
-                    "EM IMPLEMENTAÇÃO",
+                    "BASE FUNCIONAL",
                     "Importa e reproduz arquivos MP3, WAV e OGG do armazenamento privado do aplicativo; streaming e biblioteca avançada ainda não estão disponíveis."),
 
                 new AppModuleDefinition(
