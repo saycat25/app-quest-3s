@@ -47,7 +47,7 @@ Os nomes e a localização de algumas opções podem variar entre versões do Un
 1. Abra o menu App Quest 3S.
 2. Selecione Configure URP for Quest para criar o renderer e o asset URP.
 3. Selecione Generate Starter Scene. Esse comando também garante que a configuração URP exista, cria Assets/App/Scenes/Main.unity e registra a cena em Build Settings.
-4. O comando configura o identificador de aplicação, Android ARM64 e IL2CPP. Na tela de Configurações do app há também um controle para recentralizar o painel na direção atual do headset.
+4. O comando configura o identificador de aplicação, versão 0.1.0, bundle version code 1, Android ARM64 e IL2CPP. Na tela de Configurações do app há também um controle para recentralizar o painel na direção atual do headset.
 
 Os assets URP são gravados em Assets/App/Settings/Rendering. O gerador também cria Assets/App/Resources/AppBaseMaterial.mat, que preserva o shader URP Lit no build e serve como base dos materiais do ambiente. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real. O ambiente combina os pontos luminosos em uma malha para reduzir objetos e renderers independentes.
 
@@ -85,6 +85,10 @@ O projeto inclui Unity Test Framework 1.4.6. Os quatorze testes/casos verificam 
 2. Gere a cena inicial no menu App Quest 3S, caso ainda não exista.
 3. Selecione App Quest 3S > Build Android APK.
 4. O arquivo será escrito em Builds/AppQuest3S.apk quando Android Build Support e OpenXR estiverem configurados corretamente.
+
+## Checklist de versão
+
+Antes de chamar uma build de beta ou release, siga [docs/RELEASE_CHECKLIST.md](../../docs/RELEASE_CHECKLIST.md). O checklist separa configuração, testes no Unity, validação em Quest 3S e requisitos de distribuição.
 
 ## Limites conhecidos
 
