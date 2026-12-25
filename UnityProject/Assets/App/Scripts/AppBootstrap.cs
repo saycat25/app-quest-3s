@@ -24,6 +24,7 @@ namespace QuestApp
             Home,
             Modules,
             Media,
+            MediaLibrary,
             Device,
             Information,
             Settings,
@@ -49,6 +50,7 @@ namespace QuestApp
         private LocalMediaPlayer _mediaPlayer;
         private WorldUiRaycaster _raycaster;
         private Page _currentPage;
+        private int _mediaLibraryPageIndex;
         private Material _panelMaterial;
         private Material _buttonMaterial;
         private Material _buttonHoverMaterial;
@@ -624,6 +626,9 @@ namespace QuestApp
         {
             switch (_currentPage)
             {
+                case Page.MediaLibrary:
+                    ShowPage(Page.Media);
+                    break;
                 case Page.Media:
                 case Page.Device:
                 case Page.Information:
@@ -701,14 +706,18 @@ namespace QuestApp
                 case Page.Home: DrawHome(); break;
                 case Page.Modules: DrawModules(); break;
                 case Page.Media: DrawMedia(); break;
+                case Page.MediaLibrary: DrawMediaLibrary(); break;
                 case Page.Device: DrawDevice(); break;
                 case Page.Information: DrawInformation(); break;
                 case Page.Settings: DrawSettings(); break;
                 case Page.Integrations: DrawIntegrations(); break;
             }
 
-            float footerY = page == Page.Media ? -0.70f : -0.64f;
-            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, footerY, 0.055f), 32, 0.0011f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+            if (page != Page.MediaLibrary)
+            {
+                float footerY = page == Page.Media ? -0.73f : -0.64f;
+                CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, footerY, 0.055f), 30, 0.00105f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+            }
         }
 
         private void DrawHome()
@@ -776,43 +785,123 @@ namespace QuestApp
 
             _mediaStatusText = CreateText(
                 _mediaPlayer != null ? _mediaPlayer.StatusText : "Mecanismo de áudio indisponível.",
-                new Vector3(-0.82f, 0.17f, 0.055f), 30, 0.00105f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+                new Vector3(-0.82f, 0.17f, 0.055f), 28, 0.0010f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
 
-            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.27f, 0.055f), new Vector2(0.9f, 0.16f), () =>
+            CreateButton("ABRIR BIBLIOTECA", new Vector3(0f, -0.13f, 0.055f), new Vector2(1.35f, 0.15f),
+                () => ShowPage(Page.MediaLibrary));
+
+            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.31f, 0.055f), new Vector2(0.9f, 0.16f), () =>
             {
                 if (!MediaFilePicker.OpenAudioPicker() && _mediaPlayer != null)
                     _mediaPlayer.SetMessage("Importação disponível no build Android/Quest.");
             });
-            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.27f, 0.055f), new Vector2(0.9f, 0.16f), () =>
+            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.31f, 0.055f), new Vector2(0.9f, 0.16f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPause();
             });
-            CreateButton("ANTERIOR", new Vector3(-0.49f, -0.45f, 0.055f), new Vector2(0.9f, 0.15f), () =>
+            CreateButton("ANTERIOR", new Vector3(-0.49f, -0.47f, 0.055f), new Vector2(0.9f, 0.15f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPrevious();
             });
-            CreateButton("PRÓXIMA", new Vector3(0.49f, -0.45f, 0.055f), new Vector2(0.9f, 0.15f), () =>
+            CreateButton("PRÓXIMA", new Vector3(0.49f, -0.47f, 0.055f), new Vector2(0.9f, 0.15f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayNext();
             });
-            CreateButton("VOL -", new Vector3(-0.7f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
+            CreateButton("VOL -", new Vector3(-0.7f, -0.64f, 0.055f), new Vector2(0.65f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.AdjustVolume(-0.1f);
             });
-            CreateButton("PARAR", new Vector3(0f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
+            CreateButton("PARAR", new Vector3(0f, -0.64f, 0.055f), new Vector2(0.65f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.Stop();
             });
-            CreateButton("VOL +", new Vector3(0.7f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
+            CreateButton("VOL +", new Vector3(0.7f, -0.64f, 0.055f), new Vector2(0.65f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.AdjustVolume(0.1f);
             });
+        }
+
+        private void DrawMediaLibrary()
+        {
+            CreateText("MINHA BIBLIOTECA", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+
+            if (_mediaPlayer == null)
+            {
+                CreateText("O mecanismo de mídia não está disponível.", new Vector3(-0.82f, 0.14f, 0.055f),
+                    34, 0.0011f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+                CreateButton("VOLTAR", new Vector3(0f, -0.58f, 0.055f), new Vector2(0.8f, 0.17f),
+                    () => ShowPage(Page.Media));
+                return;
+            }
+
+            _mediaPlayer.RefreshLibrary();
+
+            if (_mediaPlayer.TrackCount == 0)
+            {
+                CreateText("Nenhuma faixa foi importada.\n\nUse o botão abaixo para escolher\narquivos MP3, WAV ou OGG do headset.",
+                    new Vector3(-0.82f, 0.16f, 0.055f), 36, 0.00115f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+
+                CreateButton("IMPORTAR ÁUDIO", new Vector3(-0.43f, -0.48f, 0.055f), new Vector2(0.95f, 0.18f),
+                    () => MediaFilePicker.OpenAudioPicker());
+                CreateButton("VOLTAR", new Vector3(0.5f, -0.48f, 0.055f), new Vector2(0.8f, 0.18f),
+                    () => ShowPage(Page.Media));
+                return;
+            }
+
+            const int tracksPerPage = 4;
+            int pageCount = Mathf.Max(1, Mathf.CeilToInt((float)_mediaPlayer.TrackCount / tracksPerPage));
+            _mediaLibraryPageIndex = Mathf.Clamp(_mediaLibraryPageIndex, 0, pageCount - 1);
+            int startIndex = _mediaLibraryPageIndex * tracksPerPage;
+            int endIndex = Mathf.Min(startIndex + tracksPerPage, _mediaPlayer.TrackCount);
+
+            for (int index = startIndex; index < endIndex; index++)
+            {
+                int trackIndex = index;
+                string label = (trackIndex == _mediaPlayer.SelectedTrackIndex ? "> " : "") +
+                               (trackIndex + 1).ToString("00") + "  " + ShortenTrackName(_mediaPlayer.GetTrackName(trackIndex), 24);
+                float y = 0.12f - (trackIndex - startIndex) * 0.17f;
+
+                CreateButton(label, new Vector3(0f, y, 0.055f), new Vector2(1.92f, 0.14f),
+                    () =>
+                    {
+                        _mediaPlayer.SelectTrack(trackIndex);
+                        ShowPage(Page.Media);
+                    });
+            }
+
+            CreateText("PÁGINA " + (_mediaLibraryPageIndex + 1) + " / " + pageCount +
+                       "     •     " + _mediaPlayer.TrackCount + " FAIXA(S)",
+                       new Vector3(0f, -0.56f, 0.055f), 25, 0.00095f,
+                       _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+
+            CreateButton("ANT.", new Vector3(-0.68f, -0.66f, 0.055f), new Vector2(0.56f, 0.14f),
+                () =>
+                {
+                    _mediaLibraryPageIndex = Mathf.Max(0, _mediaLibraryPageIndex - 1);
+                    ShowPage(Page.MediaLibrary);
+                });
+            CreateButton("VOLTAR", new Vector3(0f, -0.66f, 0.055f), new Vector2(0.62f, 0.14f),
+                () => ShowPage(Page.Media));
+            CreateButton("PRÓX.", new Vector3(0.68f, -0.66f, 0.055f), new Vector2(0.56f, 0.14f),
+                () =>
+                {
+                    _mediaLibraryPageIndex = Mathf.Min(pageCount - 1, _mediaLibraryPageIndex + 1);
+                    ShowPage(Page.MediaLibrary);
+                });
+        }
+
+        private static string ShortenTrackName(string value, int maxLength)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length <= maxLength)
+                return value ?? string.Empty;
+
+            return value.Substring(0, Mathf.Max(1, maxLength - 1)) + "…";
         }
 
         private void DrawDevice()
