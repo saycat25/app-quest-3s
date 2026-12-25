@@ -17,7 +17,7 @@ Atualizado em 25 de dezembro de 2026.
 - Raios de interação para controles Touch, fim do raio no ponto de colisão, hover independente para os dois controles, seleção pelo gatilho com háptica opcional e ação voltar pelo botão secundário.
 - Páginas Home, Módulos, Mídia, Dispositivo, Informações, Integrações e Configurações.
 - Relógio e data locais.
-- Modelo, sistema, bateria e controladores quando fornecidos pelas APIs; CPU/GPU e memória reportadas; FPS do app; taxa de atualização, tempo de GPU e frames perdidos quando suportados pelo XR runtime.
+- Modelo, sistema, bateria e controladores quando fornecidos pelas APIs; CPU/GPU e memória reportadas; FPS medido pelo app; taxa de atualização, tempo de GPU e frames perdidos quando suportados pelo XR runtime. Frequência e memória são valores reportados pelo sistema, não medição de carga em tempo real.
 - Importação de áudio por Android ACTION_OPEN_DOCUMENT para o armazenamento privado do app.
 - Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
