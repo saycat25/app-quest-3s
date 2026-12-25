@@ -1,18 +1,33 @@
 package com.appquest3s.media;
 
+import android.app.Activity;
 import android.content.Intent;
-import com.unity3d.player.UnityPlayer;
+import android.util.Log;
+
+import java.lang.reflect.Field;
 
 public final class MediaPicker {
+    private static final String TAG = "QuestMediaPicker";
+
     private MediaPicker() {
     }
 
     public static void openAudioPicker() {
-        if (UnityPlayer.currentActivity == null) {
-            return;
-        }
+        try {
+            Class<?> unityPlayer = Class.forName("com.unity3d.player.UnityPlayer");
+            Field activityField = unityPlayer.getField("currentActivity");
+            Object activityObject = activityField.get(null);
 
-        Intent intent = new Intent(UnityPlayer.currentActivity, MediaPickerActivity.class);
-        UnityPlayer.currentActivity.startActivity(intent);
+            if (!(activityObject instanceof Activity)) {
+                Log.e(TAG, "Unity currentActivity is unavailable.");
+                return;
+            }
+
+            Activity activity = (Activity) activityObject;
+            Intent intent = new Intent(activity, MediaPickerActivity.class);
+            activity.startActivity(intent);
+        } catch (Exception exception) {
+            Log.e(TAG, "Could not start the audio picker.", exception);
+        }
     }
 }
