@@ -69,6 +69,16 @@ Estrutura:
 
 O plugin usa o formato Android Library documentado pelo Unity. O build.gradle declara explicitamente o namespace `com.appquest3s.media` para compatibilidade com Android Gradle Plugin moderno. A importação e a reprodução ainda precisam ser compiladas e testadas no Quest 3S.
 
+## Executar testes Edit Mode
+
+1. Abra Window > General > Test Runner (ou Window > Test Runner, dependendo da versão).
+2. Selecione EditMode.
+3. Execute os testes do assembly QuestApp.EditModeTests.
+4. Confirme os cinco testes em AppSettingsTests.cs.
+5. Corrija falhas antes de gerar o APK.
+
+O projeto inclui Unity Test Framework 1.4.6, versão lançada para Unity Editor 6000.1. Esses testes verificam somente persistência e normalização de configurações; eles não substituem testes de interação, XR ou mídia no Quest.
+
 ## Gerar APK
 
 1. Confira as configurações XR, as validações Meta e a plataforma Android/Meta Quest.
