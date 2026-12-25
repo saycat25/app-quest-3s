@@ -98,6 +98,9 @@ required_app_markers = [
     "TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor)",
     "CreateOrbitalEnvironment();",
     "CreatePanelDecorations();",
+    "TryGetDisplayRefreshRate",
+    "TryGetAppGPUTimeLastFrame",
+    "TryGetDroppedFrameCount",
 ]
 for marker in required_app_markers:
     if marker not in app_bootstrap:
@@ -107,10 +110,14 @@ raycaster = (PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.c
 button_script = (PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs").read_text(encoding="utf-8")
 if "SetPointerHover(state.PointerId, true)" not in raycaster or "HashSet<int> _hoveringPointers" not in button_script:
     raise SystemExit("Dual-controller hover handling is missing.")
+if "SendClickHaptic(device)" not in raycaster or "TryGetHapticCapabilities" not in raycaster:
+    raise SystemExit("Optional controller haptic feedback is missing.")
 
 media_player = (PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs").read_text(encoding="utf-8")
 if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
+if "PlayNext();" not in media_player or "_autoAdvancePending" not in media_player:
+    raise SystemExit("Local playlist automatic advance logic is missing.")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
 if "import com.unity3d.player.UnityPlayer;" in media_java:
