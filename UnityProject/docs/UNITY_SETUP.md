@@ -77,7 +77,7 @@ O plugin usa o formato Android Library documentado pelo Unity. O build.gradle de
 4. Confirme os cinco testes em AppSettingsTests.cs.
 5. Corrija falhas antes de gerar o APK.
 
-O projeto inclui Unity Test Framework 1.4.6. Os onze testes/casos verificam persistência e normalização de configurações e integridade do catálogo modular; eles não substituem testes de interação, XR ou mídia no Quest.
+O projeto inclui Unity Test Framework 1.4.6. Os treze testes/casos verificam persistência, normalização de configurações, integridade do catálogo modular e interação de botões; eles não substituem testes de interação, XR ou mídia no Quest.
 
 ## Gerar APK
 
