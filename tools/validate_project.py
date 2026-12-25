@@ -51,7 +51,7 @@ def validate_balanced_delimiters(path: Path) -> None:
         next_char = source[index + 1] if index + 1 < len(source) else ""
 
         if state == "line_comment":
-            if char == "\\n":
+            if char == "\n":
                 state = "code"
             index += 1
             continue
@@ -67,7 +67,7 @@ def validate_balanced_delimiters(path: Path) -> None:
         if state in ("string", "char"):
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif (state == "string" and char == '"') or (state == "char" and char == "'"):
                 state = "code"
