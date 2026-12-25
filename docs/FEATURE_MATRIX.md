@@ -1,37 +1,31 @@
 # Matriz de funcionalidades
 
 Estados:
-- **Planejado:** faz parte da visão, mas não foi validado.
-- **Em investigação:** requer checagem de API, licença, permissão ou compatibilidade.
-- **Implementável:** existe caminho técnico plausível, pendente de implementação e teste.
-- **Validado:** testado no Quest 3S.
-- **Bloqueado:** não há caminho público adequado no momento.
+- **Implementado no repositório:** existe código-fonte, ainda sujeito a compilação e teste.
+- **Em investigação:** depende de uma API, permissão, serviço ou comportamento do Horizon OS.
+- **Não implementado:** ainda não existe implementação funcional.
+- **Validado no Quest:** testado em hardware real Quest 3S.
 
-| Área | Recurso | Prioridade | Estado inicial | Observações |
+| Área | Recurso | Prioridade | Estado | Observações |
 |---|---|---:|---|---|
-| Experiência | Ambiente VR próprio | P0 | Implementável | Cena imersiva dedicada |
-| Experiência | Painéis 3D interativos | P0 | Implementável | Controles primeiro; mãos depois |
-| Navegação | Home, voltar, fechar e configurações | P0 | Implementável | Base de todo o aplicativo |
-| Dados | Preferências locais | P0 | Implementável | JSON no MVP |
-| Personalização | Temas e perfis | P1 | Planejado | Depois da navegação básica |
-| Informação | Relógio local | P1 | Implementável | Sem serviço externo |
-| Dispositivo | Nível de bateria | P1 | Em investigação | Validar API e permissão no Horizon OS |
-| Mídia | Reprodução de arquivos locais | P1 | Em investigação | Validar codecs e acesso a arquivos |
-| Mídia | Controles de serviços musicais | P2 | Em investigação | Exige API oficial compatível com Quest |
-| Mídia | Letras sincronizadas | P2 | Em investigação | Depende do provedor e de direitos/licença |
-| Informação | Clima | P2 | Em investigação | Internet e provedor/API |
-| Interação | Hand tracking | P2 | Em investigação | Validar suporte e experiência |
-| Tracking | Rastreamento corporal avançado | P3 | Em investigação | Depende de hardware, runtime e APIs suportadas |
-| Integração | OSC/rede | P3 | Em investigação | Opcional; não é requisito do app |
-| Integração | Recursos específicos de VRChat | P3 | Em investigação | Integração opcional, sem definir o produto |
-| Sistema | Métricas completas de CPU/GPU/temperatura do headset | P3 | Em investigação | Não presumir acesso a telemetria privada do sistema |
-| Multitarefa | Exibir painel sobre outro app imersivo | P3 | Em investigação | Não prometer; depende das APIs e das regras do Horizon OS |
+| Experiência | Shell de ambiente VR próprio | P0 | Implementado no repositório | Ambiente procedural e painel central |
+| Experiência | Painéis 3D interativos | P0 | Implementado no repositório | Botões com collider e raios dos controles |
+| XR | Pose do HMD por OpenXR/Input System | P0 | Implementado no repositório | Requer OpenXR e Input System configurados no Editor |
+| Navegação | Home, módulos e páginas | P0 | Implementado no repositório | Seleção pelo gatilho dos controles |
+| Dados | Preferências locais em JSON | P0 | Implementado no repositório | Tema e escala da interface |
+| Informação | Relógio e data local | P1 | Implementado no repositório | Funciona sem internet |
+| Dispositivo | Modelo, sistema e bateria | P1 | Implementado no repositório | Valores podem ser indisponíveis; depende das APIs expostas |
+| Personalização | Dois temas e escala da UI | P1 | Implementado no repositório | Preferências persistidas localmente |
+| Mídia | Interface do módulo | P1 | Implementado no repositório | Tela informativa; não reproduz áudio ainda |
+| Mídia | Seletor de arquivos e playback | P1 | Não implementado | Exige implementação e validação Android |
+| Mídia | Spotify e letras sincronizadas | P2 | Em investigação | Dependem de APIs oficiais, autenticação e direitos aplicáveis |
+| Informação | Clima | P2 | Em investigação | Requer provedor, conectividade e localização/cidade configurada |
+| Interação | Hand tracking | P2 | Em investigação | Não integrado na base atual |
+| Tracking | Rastreamento corporal avançado | P3 | Em investigação | Depende de hardware, runtime e APIs disponíveis no Quest 3S |
+| Integração | OSC e comunicação com outros apps | P3 | Em investigação | Opcional; não é requisito do funcionamento central |
+| Sistema | Métricas completas de CPU/GPU/temperatura | P3 | Em investigação | Não presumir acesso a telemetria privada |
+| Multitarefa | Painel sobre outro app imersivo | P3 | Em investigação | Não prometido; depende dos recursos e políticas do Horizon OS |
 
 ## Regra de lançamento
 
-Um item só pode ser anunciado como disponível depois de:
-- implementação concluída;
-- testes automatizados aplicáveis;
-- teste manual no Quest 3S;
-- verificação de permissões e políticas;
-- documentação de limitações conhecidas.
+Nenhum item pode ser anunciado como pronto antes de compilar, testar e validar as permissões e políticas aplicáveis. O estado **Validado no Quest** só pode ser usado depois de teste no hardware real.
