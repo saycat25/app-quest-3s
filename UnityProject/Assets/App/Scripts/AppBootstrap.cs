@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
@@ -36,7 +37,6 @@ namespace QuestApp
         private Material _buttonMaterial;
         private Material _buttonHoverMaterial;
         private Material _rayMaterial;
-        private Page _currentPage;
         private float _nextClockUpdate;
         private float _nextDeviceUpdate;
 
@@ -212,7 +212,6 @@ namespace QuestApp
 
         private void ShowPage(Page page)
         {
-            _currentPage = page;
             _clockText = null;
             _deviceSummaryText = null;
 
