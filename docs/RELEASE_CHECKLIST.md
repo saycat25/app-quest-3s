@@ -15,12 +15,12 @@ Nenhum item abaixo deve ser marcado como concluído sem evidência de execução
 ## Testes
 
 - [ ] Compilar todos os assemblies C# sem erros.
-- [ ] Executar os 14 testes/casos Edit Mode.
+- [ ] Executar os 15 testes/casos Edit Mode.
 - [ ] Testar inicialização e navegação com os dois controles.
 - [ ] Testar recentralização em diferentes direções do headset.
 - [ ] Testar mudança de tema e persistência de preferências.
 - [ ] Testar importação de áudio e formatos MP3/WAV/OGG.
-- [ ] Testar troca, pausa, parada e avanço automático de faixas.
+- [ ] Testar troca, pausa, parada, avanço automático e busca de ±10 segundos nas faixas.
 - [ ] Testar monitor do dispositivo e estados de dados indisponíveis.
 - [ ] Testar sessões longas, retorno de suspensão e encerramento do app.
 
@@ -44,4 +44,4 @@ Nenhum item abaixo deve ser marcado como concluído sem evidência de execução
 
 ## Bloqueios conhecidos no estado atual
 
-A configuração OpenXR, compilação Unity, execução dos testes Edit Mode e testes físicos no Quest 3S ainda não foram realizados nesta sessão. Streaming, letras sincronizadas, clima, hand tracking e tracking corporal avançado não fazem parte da implementação atual.
+A configuração OpenXR, compilação Unity, execução dos 15 testes Edit Mode e testes físicos no Quest 3S ainda não foram realizados. A validação estática do GitHub Actions não substitui essas verificações. Streaming, letras sincronizadas, clima, hand tracking e tracking corporal avançado não fazem parte da implementação atual.
