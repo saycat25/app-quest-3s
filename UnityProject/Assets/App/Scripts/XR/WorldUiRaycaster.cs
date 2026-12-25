@@ -105,7 +105,10 @@ namespace QuestApp.XR
             device.TryGetFeatureValue(CommonUsages.triggerButton, out triggerPressed);
 
             if (triggerPressed && !state.TriggerWasPressed && target != null)
+            {
                 target.Press();
+                SendClickHaptic(device);
+            }
 
             state.TriggerWasPressed = triggerPressed;
 
@@ -115,6 +118,15 @@ namespace QuestApp.XR
                 _onBack?.Invoke();
 
             state.BackWasPressed = backPressed;
+        }
+
+        private static void SendClickHaptic(InputDevice device)
+        {
+            if (!device.isValid || !device.TryGetHapticCapabilities(out HapticCapabilities capabilities))
+                return;
+
+            if (capabilities.supportsImpulse)
+                device.SendHapticImpulse(0u, 0.22f, 0.045f);
         }
 
         private static void SetHovered(RayState state, WorldButton target)
