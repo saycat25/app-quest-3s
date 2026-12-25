@@ -37,7 +37,7 @@ namespace QuestApp
         private Material _rayMaterial;
         private Page _currentPage;
         private float _nextClockUpdate;
-        private WorldUiRaycaster _raycaster;
+        private float _nextDeviceUpdate;
 
         private void Awake()
         {
@@ -63,8 +63,11 @@ namespace QuestApp
                 _nextClockUpdate = Time.unscaledTime + 1f;
             }
 
-            if (_deviceSummaryText != null && Time.unscaledTime >= _nextClockUpdate)
+            if (_deviceSummaryText != null && Time.unscaledTime >= _nextDeviceUpdate)
+            {
                 _deviceSummaryText.text = GetDeviceSummary();
+                _nextDeviceUpdate = Time.unscaledTime + 3f;
+            }
         }
 
         private void OnApplicationPause(bool paused)
@@ -202,8 +205,8 @@ namespace QuestApp
         {
             GameObject raycasterObject = new GameObject("Controller UI Interaction");
             raycasterObject.transform.SetParent(_trackingOrigin, false);
-            _raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
-            _raycaster.Initialize(_trackingOrigin, _rayMaterial);
+            WorldUiRaycaster raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
+            raycaster.Initialize(_trackingOrigin, _rayMaterial);
         }
 
         private void ShowPage(Page page)
@@ -215,13 +218,18 @@ namespace QuestApp
             if (_panelRoot != null)
                 Destroy(_panelRoot.gameObject);
 
-            GameObject panelObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            panelObject.name = "Application Interface";
-            _panelRoot = panelObject.transform;
+            GameObject rootObject = new GameObject("Application Interface");
+            _panelRoot = rootObject.transform;
             _panelRoot.position = new Vector3(0f, 1.55f, 2.15f);
             _panelRoot.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
-            _panelRoot.localScale = new Vector3(2.2f * _settings.uiScale, 1.48f * _settings.uiScale, 0.075f);
-            panelObject.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
+            _panelRoot.localScale = Vector3.one;
+
+            GameObject panelSurface = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panelSurface.name = "Interface Background";
+            panelSurface.transform.SetParent(_panelRoot, false);
+            panelSurface.transform.localPosition = Vector3.zero;
+            panelSurface.transform.localScale = new Vector3(2.2f * _settings.uiScale, 1.48f * _settings.uiScale, 0.075f);
+            panelSurface.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
 
             CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, -0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
 
@@ -403,14 +411,14 @@ namespace QuestApp
             WorldButton button = buttonObject.AddComponent<WorldButton>();
             button.Initialize(_buttonMaterial, _buttonHoverMaterial, onPressed);
 
-            CreateButtonLabel(buttonObject.transform, label, size);
+            CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, -0.064f));
         }
 
-        private void CreateButtonLabel(Transform parent, string value, Vector2 size)
+        private void CreateButtonLabel(string value, Vector3 localPosition)
         {
-            GameObject labelObject = new GameObject("Label");
-            labelObject.transform.SetParent(parent, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0f, -0.56f);
+            GameObject labelObject = new GameObject("Button Label - " + value);
+            labelObject.transform.SetParent(_panelRoot, false);
+            labelObject.transform.localPosition = localPosition;
             labelObject.transform.localRotation = Quaternion.identity;
             labelObject.transform.localScale = Vector3.one;
 
