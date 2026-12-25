@@ -306,7 +306,7 @@ namespace QuestApp
             panelSurface.transform.localScale = new Vector3(2.2f, 1.48f, 0.075f);
             panelSurface.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
 
-            CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, -0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, 0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
 
             switch (page)
             {
@@ -319,23 +319,23 @@ namespace QuestApp
                 case Page.Integrations: DrawIntegrations(); break;
             }
 
-            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, -0.64f, -0.06f), 36, 0.0012f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, -0.64f, 0.055f), 36, 0.0012f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
         }
 
         private void DrawHome()
         {
-            CreateText("CENTRAL DE FERRAMENTAS", new Vector3(0f, 0.36f, -0.06f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            _clockText = CreateText(DateTime.Now.ToString("HH:mm:ss"), new Vector3(0f, 0.08f, -0.06f), 86, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("CENTRAL DE FERRAMENTAS", new Vector3(0f, 0.36f, 0.055f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            _clockText = CreateText(DateTime.Now.ToString("HH:mm:ss"), new Vector3(0f, 0.08f, 0.055f), 86, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
 
-            CreateButton("MÓDULOS", new Vector3(-0.49f, -0.22f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Modules));
-            CreateButton("DISPOSITIVO", new Vector3(0.49f, -0.22f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
-            CreateButton("INFORMAÇÕES", new Vector3(-0.49f, -0.49f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Information));
-            CreateButton("CONFIGURAÇÕES", new Vector3(0.49f, -0.49f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Settings));
+            CreateButton("MÓDULOS", new Vector3(-0.49f, -0.22f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Modules));
+            CreateButton("DISPOSITIVO", new Vector3(0.49f, -0.22f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
+            CreateButton("INFORMAÇÕES", new Vector3(-0.49f, -0.49f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Information));
+            CreateButton("CONFIGURAÇÕES", new Vector3(0.49f, -0.49f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Settings));
         }
 
         private void DrawModules()
         {
-            CreateText("BIBLIOTECA DE MÓDULOS", new Vector3(0f, 0.34f, -0.06f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("BIBLIOTECA DE MÓDULOS", new Vector3(0f, 0.34f, 0.055f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
 
             IReadOnlyList<AppModuleDefinition> modules = AppModuleCatalog.All;
             for (int i = 0; i < modules.Count; i++)
@@ -346,13 +346,13 @@ namespace QuestApp
                 float x = column == 0 ? -0.49f : 0.49f;
                 float y = row == 0 ? 0.04f : -0.31f;
 
-                CreateButton(module.Title, new Vector3(x, y, -0.095f), new Vector2(0.9f, 0.2f),
+                CreateButton(module.Title, new Vector3(x, y, 0.055f), new Vector2(0.9f, 0.2f),
                     () => OpenModule(module.Id));
-                CreateText(module.Status, new Vector3(x, y - 0.14f, -0.06f), 24, 0.001f,
+                CreateText(module.Status, new Vector3(x, y - 0.14f, 0.055f), 24, 0.001f,
                     _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
             }
 
-            CreateButton("VOLTAR", new Vector3(0f, -0.55f, -0.095f), new Vector2(0.72f, 0.17f),
+            CreateButton("VOLTAR", new Vector3(0f, -0.55f, 0.055f), new Vector2(0.72f, 0.17f),
                 () => ShowPage(Page.Home));
         }
 
@@ -380,31 +380,31 @@ namespace QuestApp
 
         private void DrawMedia()
         {
-            CreateText("BIBLIOTECA DE ÁUDIO LOCAL", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("BIBLIOTECA DE ÁUDIO LOCAL", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
 
             if (_mediaPlayer != null)
                 _mediaPlayer.RefreshLibrary();
 
             _mediaStatusText = CreateText(
                 _mediaPlayer != null ? _mediaPlayer.StatusText : "Mecanismo de áudio indisponível.",
-                new Vector3(-0.82f, 0.17f, -0.06f), 30, 0.00105f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+                new Vector3(-0.82f, 0.17f, 0.055f), 30, 0.00105f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
 
-            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.32f, -0.095f), new Vector2(0.9f, 0.19f), () =>
+            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.32f, 0.055f), new Vector2(0.9f, 0.19f), () =>
             {
                 if (!MediaFilePicker.OpenAudioPicker() && _mediaPlayer != null)
                     _mediaPlayer.SetMessage("Importação disponível no build Android/Quest.");
             });
-            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.32f, -0.095f), new Vector2(0.9f, 0.19f), () =>
+            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.32f, 0.055f), new Vector2(0.9f, 0.19f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPause();
             });
-            CreateButton("PRÓXIMA FAIXA", new Vector3(-0.49f, -0.53f, -0.095f), new Vector2(0.9f, 0.17f), () =>
+            CreateButton("PRÓXIMA FAIXA", new Vector3(-0.49f, -0.53f, 0.055f), new Vector2(0.9f, 0.17f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayNext();
             });
-            CreateButton("PARAR", new Vector3(0.49f, -0.53f, -0.095f), new Vector2(0.9f, 0.17f), () =>
+            CreateButton("PARAR", new Vector3(0.49f, -0.53f, 0.055f), new Vector2(0.9f, 0.17f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.Stop();
@@ -413,36 +413,36 @@ namespace QuestApp
 
         private void DrawDevice()
         {
-            CreateText("ESTADO DO DISPOSITIVO", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, -0.06f), 39, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
-            CreateButton("ATUALIZAR", new Vector3(-0.42f, -0.5f, -0.095f), new Vector2(0.72f, 0.2f), () =>
+            CreateText("ESTADO DO DISPOSITIVO", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, 0.055f), 39, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("ATUALIZAR", new Vector3(-0.42f, -0.5f, 0.055f), new Vector2(0.72f, 0.2f), () =>
             {
                 if (_deviceSummaryText != null)
                     _deviceSummaryText.text = GetDeviceSummary();
             });
-            CreateButton("VOLTAR", new Vector3(0.42f, -0.5f, -0.095f), new Vector2(0.72f, 0.2f), () => ShowPage(Page.Home));
+            CreateButton("VOLTAR", new Vector3(0.42f, -0.5f, 0.055f), new Vector2(0.72f, 0.2f), () => ShowPage(Page.Home));
         }
 
         private void DrawInformation()
         {
-            CreateText("INFORMAÇÕES LOCAIS", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("INFORMAÇÕES LOCAIS", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
             string info = "DATA: " + DateTime.Now.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("pt-BR")) +
                           "\nHORA: " + DateTime.Now.ToString("HH:mm:ss") +
                           "\n\nFUSO: " + TimeZoneInfo.Local.DisplayName +
                           "\n\nCLIMA: serviço online não configurado.\n\nOs dados locais funcionam sem internet.";
-            CreateText(info, new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
-            CreateButton("VOLTAR", new Vector3(0f, -0.5f, -0.095f), new Vector2(0.85f, 0.2f), () => ShowPage(Page.Home));
+            CreateText(info, new Vector3(-0.82f, 0.16f, 0.055f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("VOLTAR", new Vector3(0f, -0.5f, 0.055f), new Vector2(0.85f, 0.2f), () => ShowPage(Page.Home));
         }
 
         private void DrawSettings()
         {
-            CreateText("PERSONALIZAÇÃO", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("PERSONALIZAÇÃO", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
             CreateText("Tema atual: " + (_settings.themeIndex == 0 ? "VIOLETA" : "Ciano") +
                        "\nEscala da interface: " + Mathf.RoundToInt(_settings.uiScale * 100f) + "%" +
                        "\n\nAs preferências são salvas localmente no headset.",
-                       new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+                       new Vector3(-0.82f, 0.16f, 0.055f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
 
-            CreateButton("TROCAR TEMA", new Vector3(-0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("TROCAR TEMA", new Vector3(-0.49f, -0.25f, 0.055f), new Vector2(0.9f, 0.22f), () =>
             {
                 _settings.themeIndex = (_settings.themeIndex + 1) % 2;
                 SaveSettings();
@@ -450,28 +450,28 @@ namespace QuestApp
                 CreateMaterials();
                 ShowPage(Page.Settings);
             });
-            CreateButton("AUMENTAR UI", new Vector3(0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("AUMENTAR UI", new Vector3(0.49f, -0.25f, 0.055f), new Vector2(0.9f, 0.22f), () =>
             {
                 _settings.uiScale = Mathf.Min(1.2f, _settings.uiScale + 0.05f);
                 SaveSettings();
                 ShowPage(Page.Settings);
             });
-            CreateButton("DIMINUIR UI", new Vector3(-0.49f, -0.51f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("DIMINUIR UI", new Vector3(-0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () =>
             {
                 _settings.uiScale = Mathf.Max(0.85f, _settings.uiScale - 0.05f);
                 SaveSettings();
                 ShowPage(Page.Settings);
             });
-            CreateButton("VOLTAR", new Vector3(0.49f, -0.51f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Home));
+            CreateButton("VOLTAR", new Vector3(0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Home));
         }
 
         private void DrawIntegrations()
         {
-            CreateText("INTEGRAÇÕES OPCIONAIS", new Vector3(0f, 0.34f, -0.06f), 46, 0.0012f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("INTEGRAÇÕES OPCIONAIS", new Vector3(0f, 0.34f, 0.055f), 46, 0.0012f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
             CreateText(
                 "O aplicativo funciona sem outros apps.\n\nConectores externos serão adicionados apenas\nquando houver API oficial e compatível com o Quest.\n\nNão há dependência de PC, SteamVR ou VRChat.",
-                new Vector3(-0.82f, 0.16f, -0.06f), 40, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
-            CreateButton("VOLTAR AOS MÓDULOS", new Vector3(0f, -0.5f, -0.095f), new Vector2(1.45f, 0.2f), () => ShowPage(Page.Modules));
+                new Vector3(-0.82f, 0.16f, 0.055f), 40, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("VOLTAR AOS MÓDULOS", new Vector3(0f, -0.5f, 0.055f), new Vector2(1.45f, 0.2f), () => ShowPage(Page.Modules));
         }
 
         private string GetDeviceSummary()
@@ -545,7 +545,7 @@ namespace QuestApp
             WorldButton button = buttonObject.AddComponent<WorldButton>();
             button.Initialize(_buttonMaterial, _buttonHoverMaterial, onPressed);
 
-            CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, -0.064f));
+            CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, 0.035f));
         }
 
         private void CreateButtonLabel(string value, Vector3 localPosition)
