@@ -36,6 +36,7 @@ namespace QuestApp
         private Transform _trackingOrigin;
         private Transform _cameraTransform;
         private Transform _panelRoot;
+        private Transform _environmentRoot;
         private Transform _distantHalo;
         private Transform _starFieldRoot;
         private Vector3 _uiAnchorPosition = new Vector3(0f, 1.55f, 2.15f);
@@ -305,8 +306,48 @@ namespace QuestApp
                 _starFieldRoot.rotation = Quaternion.LookRotation(forward, Vector3.up);
         }
 
+        private void RebuildEnvironment()
+        {
+            if (_environmentRoot != null)
+                Destroy(_environmentRoot.gameObject);
+
+            for (int i = 0; i < _environmentMaterials.Count; i++)
+                ReleaseMaterial(_environmentMaterials[i]);
+            _environmentMaterials.Clear();
+
+            for (int i = 0; i < _environmentMeshes.Count; i++)
+            {
+                if (_environmentMeshes[i] != null)
+                    Destroy(_environmentMeshes[i]);
+            }
+            _environmentMeshes.Clear();
+
+            _distantHalo = null;
+            _starFieldRoot = null;
+
+            CreateEnvironment();
+            CreateOrbitalEnvironment();
+
+            if (_uiAnchorInitialized)
+            {
+                Vector3 forward = _uiAnchorRotation * Vector3.back;
+
+                if (_distantHalo != null)
+                {
+                    _distantHalo.position = _uiAnchorPosition + forward * 2.3f;
+                    _distantHalo.rotation = _uiAnchorRotation * Quaternion.Euler(90f, 0f, 0f);
+                }
+
+                if (_starFieldRoot != null)
+                    _starFieldRoot.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            }
+        }
+
         private void CreateEnvironment()
         {
+            GameObject environmentObject = new GameObject("Environment Root");
+            _environmentRoot = environmentObject.transform;
+
             Material floorMaterial = CreateEnvironmentMaterial(_theme.Background, _theme.Background, 0.02f);
             Material platformMaterial = CreateEnvironmentMaterial(_theme.Panel, _theme.Accent, 0.12f);
             Material starMaterial = CreateEnvironmentMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
@@ -318,6 +359,7 @@ namespace QuestApp
             RenderSettings.fogDensity = 0.012f;
 
             GameObject lightObject = new GameObject("Environment Key Light");
+            lightObject.transform.SetParent(_environmentRoot, false);
             Light light = lightObject.AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = 0.75f;
@@ -326,6 +368,7 @@ namespace QuestApp
 
             GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Infinite Dark Floor";
+            floor.transform.SetParent(_environmentRoot, true);
             floor.transform.position = new Vector3(0f, -0.035f, 0f);
             floor.transform.localScale = new Vector3(30f, 1f, 30f);
             floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
@@ -335,6 +378,7 @@ namespace QuestApp
 
             GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             platform.name = "Central Platform";
+            platform.transform.SetParent(_environmentRoot, true);
             platform.transform.position = new Vector3(0f, -0.06f, 0f);
             platform.transform.localScale = new Vector3(3.7f, 0.045f, 3.7f);
             platform.GetComponent<Renderer>().sharedMaterial = platformMaterial;
@@ -395,6 +439,7 @@ namespace QuestApp
             _environmentMeshes.Add(mesh);
 
             GameObject starField = new GameObject("Combined Ambient Star Field");
+            starField.transform.SetParent(_environmentRoot, true);
             _starFieldRoot = starField.transform;
             AmbientRotation starAnimation = starField.AddComponent<AmbientRotation>();
             starAnimation.Initialize(Vector3.up, 0.06f);
@@ -473,6 +518,7 @@ namespace QuestApp
         private void CreateTorus(string objectName, Vector3 position, Quaternion rotation, float radius, float tubeRadius, Color color, float rotationSpeed)
         {
             GameObject torus = new GameObject(objectName);
+            torus.transform.SetParent(_environmentRoot, false);
             torus.transform.position = position;
             torus.transform.rotation = rotation;
 
@@ -794,6 +840,7 @@ namespace QuestApp
                 SaveSettings();
                 _theme = ThemePalette.Get(_settings.themeIndex);
                 CreateMaterials();
+                RebuildEnvironment();
                 ShowPage(Page.Settings);
             });
             CreateButton("AUMENTAR UI", new Vector3(0.49f, -0.25f, 0.055f), new Vector2(0.9f, 0.22f), () =>
