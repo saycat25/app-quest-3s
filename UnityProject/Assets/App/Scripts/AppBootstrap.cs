@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.XR;
 using QuestApp.Persistence;
+using QuestApp.Modules;
 using QuestApp.UI;
 using QuestApp.XR;
 
@@ -261,11 +262,46 @@ namespace QuestApp
         private void DrawModules()
         {
             CreateText("BIBLIOTECA DE MÓDULOS", new Vector3(0f, 0.34f, -0.06f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            CreateButton("MÍDIA", new Vector3(-0.49f, 0.03f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Media));
-            CreateButton("DISPOSITIVO", new Vector3(0.49f, 0.03f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
-            CreateButton("INFORMAÇÕES", new Vector3(-0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Information));
-            CreateButton("INTEGRAÇÕES", new Vector3(0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Integrations));
-            CreateButton("VOLTAR", new Vector3(0f, -0.53f, -0.095f), new Vector2(0.72f, 0.19f), () => ShowPage(Page.Home));
+
+            IReadOnlyList<AppModuleDefinition> modules = AppModuleCatalog.All;
+            for (int i = 0; i < modules.Count; i++)
+            {
+                AppModuleDefinition module = modules[i];
+                int column = i % 2;
+                int row = i / 2;
+                float x = column == 0 ? -0.49f : 0.49f;
+                float y = row == 0 ? 0.04f : -0.31f;
+
+                CreateButton(module.Title, new Vector3(x, y, -0.095f), new Vector2(0.9f, 0.2f),
+                    () => OpenModule(module.Id));
+                CreateText(module.Status, new Vector3(x, y - 0.14f, -0.06f), 24, 0.001f,
+                    _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+            }
+
+            CreateButton("VOLTAR", new Vector3(0f, -0.55f, -0.095f), new Vector2(0.72f, 0.17f),
+                () => ShowPage(Page.Home));
+        }
+
+        private void OpenModule(AppModuleId moduleId)
+        {
+            switch (moduleId)
+            {
+                case AppModuleId.Media:
+                    ShowPage(Page.Media);
+                    break;
+                case AppModuleId.Device:
+                    ShowPage(Page.Device);
+                    break;
+                case AppModuleId.Information:
+                    ShowPage(Page.Information);
+                    break;
+                case AppModuleId.Integrations:
+                    ShowPage(Page.Integrations);
+                    break;
+                default:
+                    ShowPage(Page.Modules);
+                    break;
+            }
         }
 
         private void DrawMedia()
