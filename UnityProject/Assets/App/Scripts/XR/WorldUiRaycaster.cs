@@ -31,6 +31,15 @@ namespace QuestApp.XR
             _right = CreateState(XRNode.RightHand, "Right Controller Ray", rayMaterial);
         }
 
+        public void SetRayMaterial(Material material)
+        {
+            if (_left != null && _left.Line != null)
+                _left.Line.sharedMaterial = material;
+
+            if (_right != null && _right.Line != null)
+                _right.Line.sharedMaterial = material;
+        }
+
         private RayState CreateState(XRNode node, string objectName, Material material)
         {
             GameObject rayObject = new GameObject(objectName);
