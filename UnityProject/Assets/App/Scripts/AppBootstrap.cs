@@ -36,6 +36,7 @@ namespace QuestApp
         private Transform _trackingOrigin;
         private Transform _cameraTransform;
         private Transform _panelRoot;
+        private Transform _distantHalo;
         private Vector3 _uiAnchorPosition = new Vector3(0f, 1.55f, 2.15f);
         private Quaternion _uiAnchorRotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
         private bool _uiAnchorInitialized;
@@ -276,6 +277,12 @@ namespace QuestApp
 
             _panelRoot.position = _uiAnchorPosition;
             _panelRoot.rotation = _uiAnchorRotation;
+
+            if (_distantHalo != null)
+            {
+                _distantHalo.position = _uiAnchorPosition + forward * 2.3f;
+                _distantHalo.rotation = _uiAnchorRotation * Quaternion.Euler(90f, 0f, 0f);
+            }
         }
 
         private void CreateEnvironment()
@@ -308,7 +315,7 @@ namespace QuestApp
 
             GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             platform.name = "Central Platform";
-            platform.transform.position = new Vector3(0f, -0.12f, 0f);
+            platform.transform.position = new Vector3(0f, -0.06f, 0f);
             platform.transform.localScale = new Vector3(3.7f, 0.045f, 3.7f);
             platform.GetComponent<Renderer>().sharedMaterial = platformMaterial;
             Collider platformCollider = platform.GetComponent<Collider>();
@@ -403,6 +410,9 @@ namespace QuestApp
             GameObject torus = new GameObject(objectName);
             torus.transform.position = position;
             torus.transform.rotation = rotation;
+
+            if (objectName == "Distant Vertical Halo")
+                _distantHalo = torus.transform;
 
             MeshFilter filter = torus.AddComponent<MeshFilter>();
             Mesh torusMesh = BuildTorusMesh(radius, tubeRadius, 72, 10);
