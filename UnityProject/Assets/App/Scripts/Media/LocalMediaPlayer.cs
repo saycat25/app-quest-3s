@@ -14,24 +14,22 @@ namespace QuestApp.Media
         private int _selectedIndex = -1;
         private Coroutine _loadRoutine;
         private bool _paused;
-        private bool _autoAdvancePending;
+        private bool _trackEndHandled;
         private string _status = "Nenhum áudio importado.";
 
         private void Update()
         {
             if (_audioSource == null || _paused || _loadRoutine != null ||
-                _audioSource.clip == null || _audioSource.isPlaying || _autoAdvancePending)
+                _audioSource.clip == null || _audioSource.isPlaying || _trackEndHandled)
                 return;
 
             if (_audioSource.time >= _audioSource.clip.length - 0.08f)
             {
-                _autoAdvancePending = true;
+                _trackEndHandled = true;
                 if (_tracks.Length > 1)
                     PlayNext();
                 else
                     Stop();
-
-                _autoAdvancePending = false;
             }
         }
 
@@ -157,6 +155,7 @@ namespace QuestApp.Media
             {
                 _audioSource.UnPause();
                 _paused = false;
+                _trackEndHandled = false;
                 SetMessage("Reprodução retomada.");
                 return;
             }
@@ -164,6 +163,7 @@ namespace QuestApp.Media
             if (_audioSource.clip != null && _selectedIndex >= 0)
             {
                 _audioSource.Play();
+                _trackEndHandled = false;
                 SetMessage("Reprodução iniciada.");
                 return;
             }
@@ -225,7 +225,7 @@ namespace QuestApp.Media
                 _audioSource.Stop();
 
             _paused = false;
-            _autoAdvancePending = false;
+            _trackEndHandled = true;
             SetMessage("Reprodução parada.");
         }
 
@@ -253,6 +253,7 @@ namespace QuestApp.Media
             if (_loadRoutine != null)
                 StopCoroutine(_loadRoutine);
 
+            _trackEndHandled = true;
             _loadRoutine = StartCoroutine(LoadAndPlay(_tracks[_selectedIndex]));
         }
 
@@ -304,6 +305,7 @@ namespace QuestApp.Media
 
                 _audioSource.clip = clip;
                 _audioSource.Play();
+                _trackEndHandled = false;
                 SetMessage("Reproduzindo: " + Path.GetFileName(path));
             }
 
