@@ -112,11 +112,13 @@ if "SetPointerHover(state.PointerId, true)" not in raycaster or "HashSet<int> _h
     raise SystemExit("Dual-controller hover handling is missing.")
 if "SendClickHaptic(device)" not in raycaster or "TryGetHapticCapabilities" not in raycaster:
     raise SystemExit("Optional controller haptic feedback is missing.")
+if "SetPosition(1, rayEnd)" not in raycaster:
+    raise SystemExit("Controller ray endpoint is not updated to the hit point.")
 
 media_player = (PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs").read_text(encoding="utf-8")
 if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
-if "PlayNext();" not in media_player or "_autoAdvancePending" not in media_player:
+if "PlayNext();" not in media_player or "_trackEndHandled" not in media_player:
     raise SystemExit("Local playlist automatic advance logic is missing.")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
