@@ -15,7 +15,7 @@ O repositório contém uma base Unity com uma primeira implementação do aplica
 - importação de áudio pelo seletor de documentos Android, sem acesso amplo ao armazenamento;
 - biblioteca de áudio local paginada, seleção direta de faixas e reprodução MP3, WAV e OGG com controles básicos;
 - configuração automática de URP e ferramenta do Editor para gerar a cena e solicitar uma build Android;
-- verificação estática de estrutura, manifesto e XML.
+- cinco testes Edit Mode para preferências locais, além da verificação estática de estrutura, manifesto e XML.
 
 **Ainda não é uma versão final pronta para distribuição.** O projeto precisa ser aberto no Unity, configurado para OpenXR/Meta Quest, compilado e testado em um Quest 3S real. Spotify, letras sincronizadas, clima, hand tracking e tracking corporal avançado ainda não estão implementados.
 
@@ -46,4 +46,4 @@ As versões estão declaradas em `UnityProject/Packages/manifest.json`. A config
 
 ## Validação
 
-O workflow do GitHub executa verificações estáticas da estrutura, XML e manifesto. Isso não substitui compilação C#, configuração OpenXR, geração do APK ou testes no hardware real.
+O workflow do GitHub executa verificações estáticas da estrutura, XML e manifesto. Isso não substitui compilação C#, configuração OpenXR, execução dos testes Edit Mode, geração do APK ou testes no hardware real.
