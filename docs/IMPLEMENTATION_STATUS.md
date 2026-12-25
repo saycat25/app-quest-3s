@@ -11,7 +11,7 @@ Atualizado em 25 de dezembro de 2026.
 - Modelo de preferências locais em JSON e gravação em arquivo temporário.
 - Dois temas e escala de interface salvos localmente.
 - Catálogo de módulos.
-- Shell espacial procedural.
+- Shell espacial procedural com malha combinada para pontos luminosos, halos orbitais e moldura holográfica; o campo visual acompanha a direção inicial do headset.
 - Gerador do pipeline URP mobile e configuração padrão do projeto.
 - Câmera XR com Tracked Pose Driver, solicitação de origem Floor e pose do HMD.
 - Raios de interação para controles Touch, fim do raio no ponto de colisão, hover independente para os dois controles, seleção pelo gatilho com háptica opcional e ação voltar pelo botão secundário.
@@ -21,7 +21,7 @@ Atualizado em 25 de dezembro de 2026.
 - Importação de áudio por Android ACTION_OPEN_DOCUMENT para o armazenamento privado do app.
 - Filtro MP3/WAV/OGG e limite de 100 MB por arquivo.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
-- Plugin Android sem dependência de compilação direta com classes Unity, com callbacks por reflexão em runtime.
+- Plugin Android com namespace Gradle explícito, sem dependência de compilação direta com classes Unity e callbacks por reflexão em runtime.
 - Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP e solicitar build Android.
 - Validador estático e workflow de CI.
 
