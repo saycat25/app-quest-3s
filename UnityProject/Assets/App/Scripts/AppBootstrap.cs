@@ -54,6 +54,7 @@ namespace QuestApp
         private float _nextDeviceUpdate;
         private float _nextMediaUpdate;
         private float _smoothedFramesPerSecond = 72f;
+        private int _droppedFramesTotal;
         private readonly List<XRDisplaySubsystem> _displaySubsystems = new List<XRDisplaySubsystem>();
         private readonly List<Material> _environmentMaterials = new List<Material>();
         private readonly List<Mesh> _environmentMeshes = new List<Mesh>();
@@ -701,7 +702,7 @@ namespace QuestApp
         private void DrawDevice()
         {
             CreateText("MONITOR DO QUEST", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, 0.055f), 39, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, 0.055f), 30, 0.0010f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
             CreateButton("ATUALIZAR", new Vector3(-0.42f, -0.5f, 0.055f), new Vector2(0.72f, 0.2f), () =>
             {
                 if (_deviceSummaryText != null)
@@ -821,11 +822,15 @@ namespace QuestApp
                     ? (seconds * 1000f).ToString("0.0") + " ms"
                     : "Indisponível";
 
+                if (display.TryGetDroppedFrameCount(out int droppedFrames))
+                    _droppedFramesTotal += Mathf.Max(0, droppedFrames);
+
                 return "TAXA DE ATUALIZAÇÃO: " + refreshRate +
-                       "\nTEMPO DE GPU: " + gpuTime;
+                       "\nTEMPO DE GPU: " + gpuTime +
+                       "\nFRAMES PERDIDOS REPORTADOS: " + _droppedFramesTotal;
             }
 
-            return "TAXA DE ATUALIZAÇÃO: Indisponível\nTEMPO DE GPU: Indisponível";
+            return "TAXA DE ATUALIZAÇÃO: Indisponível\nTEMPO DE GPU: Indisponível\nFRAMES PERDIDOS REPORTADOS: Indisponível";
         }
 
         private static string GetControllerBattery(XRNode node)
