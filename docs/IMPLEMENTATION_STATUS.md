@@ -23,7 +23,7 @@ Atualizado em 25 de dezembro de 2026.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
 - Plugin Android com namespace Gradle explícito, sem dependência de compilação direta com classes Unity e callbacks por reflexão em runtime.
 - Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP e solicitar build Android.
-- Onze testes/casos Edit Mode escritos: cinco para normalização, persistência, migração e valores padrão; seis para integridade, unicidade e busca do catálogo de módulos. Ainda não foram executados no Unity Test Runner.
+- Treze testes/casos Edit Mode escritos: cinco para normalização, persistência, migração e valores padrão; seis para integridade, unicidade e busca do catálogo de módulos; e dois para callbacks de botões e hover simultâneo de controles. Ainda não foram executados no Unity Test Runner.
 - Validador estático e workflow de CI.
 
 ## Ainda não implementado
