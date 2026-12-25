@@ -1,5 +1,9 @@
 apply plugin: 'com.android.library'
 
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
 android {
     namespace "com.appquest3s.media"
     compileSdk getProperty("unity.compileSdkVersion") as int
@@ -13,5 +17,18 @@ android {
     defaultConfig {
         minSdk getProperty("unity.minSdkVersion") as int
         targetSdk getProperty("unity.targetSdkVersion") as int
+        ndk {
+            abiFilters.addAll(getProperty("unity.abiFilters").tokenize(','))
+            debugSymbolLevel getProperty("unity.debugSymbolLevel")
+        }
+        versionCode getProperty("unity.versionCode") as int
+        versionName getProperty("unity.versionName")
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
 }
