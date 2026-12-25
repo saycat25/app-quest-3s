@@ -91,10 +91,21 @@ required_app_markers = [
     "InitializeMediaModule",
     "MediaFilePicker.OpenAudioPicker",
     "CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, 0.035f))",
+    "private WorldUiRaycaster _raycaster",
+    "TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor)",
 ]
 for marker in required_app_markers:
     if marker not in app_bootstrap:
         raise SystemExit(f"AppBootstrap is missing expected integration: {marker}")
+
+raycaster = (PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.cs").read_text(encoding="utf-8")
+button_script = (PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs").read_text(encoding="utf-8")
+if "SetPointerHover(state.PointerId, true)" not in raycaster or "HashSet<int> _hoveringPointers" not in button_script:
+    raise SystemExit("Dual-controller hover handling is missing.")
+
+media_player = (PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs").read_text(encoding="utf-8")
+if "compressed = true" not in media_player:
+    raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
 if "import com.unity3d.player.UnityPlayer;" in media_java:
@@ -105,5 +116,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android manifest XML, XR/media integration markers.")
+print("Validated: required files, Unity package JSON, Android manifest XML, floor tracking, controller hover, URP, and media integration markers.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
