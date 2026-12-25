@@ -41,13 +41,13 @@ namespace QuestApp.Modules
                     AppModuleId.Device,
                     "DISPOSITIVO",
                     "PARCIAL",
-                    "Informações do headset e dos controles, limitadas aos dados que o Horizon OS disponibiliza."),
+                    "Monitor de dispositivo e dados de desempenho expostos pelo Unity e pelo runtime XR, sem presumir acesso a métricas privadas."),
 
                 new AppModuleDefinition(
                     AppModuleId.Information,
                     "INFORMAÇÕES",
                     "LOCAL / OFFLINE",
-                    "Data, hora e informações locais disponíveis sem conexão com a internet."),
+                    "Data, hora, fuso e informações locais disponíveis sem conexão com a internet."),
 
                 new AppModuleDefinition(
                     AppModuleId.Integrations,
