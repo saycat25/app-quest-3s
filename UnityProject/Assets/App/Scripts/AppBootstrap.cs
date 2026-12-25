@@ -783,8 +783,11 @@ namespace QuestApp
             string graphicsMemory = SystemInfo.graphicsMemorySize > 0
                 ? SystemInfo.graphicsMemorySize + " MB"
                 : "Indisponível";
+            string processorFrequency = SystemInfo.processorFrequency > 0
+                ? SystemInfo.processorFrequency + " MHz"
+                : "frequência indisponível";
             string processor = SystemInfo.processorCount > 0
-                ? SystemInfo.processorCount + " núcleo(s), " + SystemInfo.processorFrequency + " MHz"
+                ? SystemInfo.processorCount + " núcleo(s), " + processorFrequency
                 : "Indisponível";
 
             string displayInfo = GetDisplayTelemetry();
