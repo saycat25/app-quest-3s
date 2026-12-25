@@ -41,7 +41,7 @@ Serviços externos são opcionais e isolados. Não há chaves, tokens ou credenc
 
 O manifesto instala URP 17.1.0. O menu App Quest 3S > Configure URP for Quest cria um UniversalRendererData e um UniversalRenderPipelineAsset, desliga HDR e sombras em tempo real, usa escala 1.0 e MSAA 2x, e atribui o asset como pipeline padrão. O comando Generate Starter Scene chama essa configuração automaticamente.
 
-Esses valores são uma base inicial de desempenho, não uma certificação de performance. Eles precisam ser medidos no Quest 3S e ajustados com profiling real.
+Esses valores são uma base inicial de desempenho, não uma certificação de performance. Eles precisam ser medidos no Quest 3S e ajustados com profiling real. O gerador também cria um material URP em Assets/App/Resources; AppBootstrap clona esse material em runtime, garantindo que o shader seja referenciado por um asset incluído no build.
 
 ## Estrutura principal
 
