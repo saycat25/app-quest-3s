@@ -13,7 +13,7 @@ O repositório contém uma base Unity com uma primeira implementação do aplica
 - relógio, data e informações básicas do dispositivo quando fornecidas pelas APIs;
 - preferências locais de tema e escala;
 - importação de áudio pelo seletor de documentos Android, sem acesso amplo ao armazenamento;
-- reprodução local de áudio MP3, WAV e OGG com controles básicos;
+- biblioteca de áudio local paginada, seleção direta de faixas e reprodução MP3, WAV e OGG com controles básicos;
 - configuração automática de URP e ferramenta do Editor para gerar a cena e solicitar uma build Android;
 - verificação estática de estrutura, manifesto e XML.
 
