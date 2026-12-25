@@ -128,6 +128,8 @@ namespace QuestApp.Editor
         {
             PlayerSettings.productName = "App Quest 3S";
             PlayerSettings.companyName = "App Quest 3S";
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.saycat.appquest3s");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
