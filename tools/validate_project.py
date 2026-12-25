@@ -21,6 +21,7 @@ required_files = [
     PROJECT / "Assets" / "App" / "Scripts" / "AppBootstrap.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs",
+    PROJECT / "Assets" / "App" / "Scripts" / "UI" / "AmbientRotation.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "Modules" / "AppModuleCatalog.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "Media" / "MediaFilePicker.cs",
@@ -76,6 +77,8 @@ except ET.ParseError as exc:
 
 editor_builder = (PROJECT / "Assets" / "App" / "Editor" / "StarterSceneBuilder.cs").read_text(encoding="utf-8")
 for marker in (
+    "AndroidSdkVersions.AndroidApiLevel32",
+    "AndroidSdkVersions.AndroidApiLevel34",
     "UniversalRenderPipelineAsset.Create(rendererData)",
     "GraphicsSettings.defaultRenderPipeline = pipeline",
     "ConfigureUrpForQuest();",
@@ -93,6 +96,8 @@ required_app_markers = [
     "CreateButtonLabel(label, localPosition + new Vector3(0f, 0f, 0.035f))",
     "private WorldUiRaycaster _raycaster",
     "TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor)",
+    "CreateOrbitalEnvironment();",
+    "CreatePanelDecorations();",
 ]
 for marker in required_app_markers:
     if marker not in app_bootstrap:
@@ -116,5 +121,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android manifest XML, floor tracking, controller hover, URP, and media integration markers.")
+print("Validated: required files, Unity package JSON, Android manifest XML, Android API levels, floor tracking, controller hover, URP, orbital scene, and media integration markers.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
