@@ -20,7 +20,7 @@ A Meta recomenda Unity OpenXR para projetos novos e identifica Oculus XR Plugin 
 Cena imersiva, iluminação, painéis espaciais, textos e feedback visual. O shell é criado proceduralmente por AppBootstrap.
 
 ### Interaction
-WorldUiRaycaster lê pose e gatilho dos controles XR e executa seleção por Physics.Raycast. O fim do raio acompanha a colisão. WorldButton mantém uma coleção de ponteiros em hover para que os dois controles possam apontar simultaneamente sem apagar o destaque um do outro. O botão secundário dos controles executa voltar.
+WorldUiRaycaster lê pose e gatilho dos controles XR e executa seleção por Physics.Raycast. O fim do raio acompanha a colisão. WorldButton mantém uma coleção de ponteiros em hover para que os dois controles possam apontar simultaneamente sem apagar o destaque um do outro. Um pulso háptico breve é enviado somente quando o dispositivo informa suporte a impulso. O botão secundário dos controles executa voltar.
 
 ### Application Core
 AppBootstrap coordena ciclo de vida, navegação, tema e criação da interface. AppModuleCatalog mantém a lista de módulos separada da apresentação.
@@ -29,7 +29,7 @@ AppBootstrap coordena ciclo de vida, navegação, tema e criação da interface.
 Cada funcionalidade tem entrada própria no catálogo. O módulo Mídia importa arquivos locais e reproduz formatos suportados pelo runtime; Integrações permanece opcional.
 
 ### Platform Adapters
-A pose do HMD usa Input System TrackedPoseDriver. No início, o app solicita TrackingOriginModeFlags.Floor ao XRInputSubsystem; se o runtime não disponibilizar Floor, registra um aviso e mantém o modo padrão. O estado do dispositivo consulta somente SystemInfo e Unity XR Input Devices; valores indisponíveis são apresentados como indisponíveis.
+A pose do HMD usa Input System TrackedPoseDriver. No início, o app solicita TrackingOriginModeFlags.Floor ao XRInputSubsystem; se o runtime não disponibilizar Floor, registra um aviso e mantém o modo padrão. O estado do dispositivo consulta somente SystemInfo e Unity XR Input Devices. A página de monitor exibe FPS do app calculado por tempo entre frames e tenta obter refresh rate, tempo de GPU e contagem de frames perdidos por XRDisplaySubsystem; todo valor não suportado é explicitamente marcado como indisponível.
 
 ### Data
 SettingsStore salva AppSettings em JSON em Application.persistentDataPath. O modelo normaliza valores antes de carregar ou gravar.
