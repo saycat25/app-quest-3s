@@ -4,6 +4,8 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using QuestApp;
 
 namespace QuestApp.Editor
@@ -12,10 +14,57 @@ namespace QuestApp.Editor
     {
         private const string ScenePath = "Assets/App/Scenes/Main.unity";
         private const string OutputPath = "Builds/AppQuest3S.apk";
+        private const string RenderingFolder = "Assets/App/Settings/Rendering";
+        private const string RendererPath = RenderingFolder + "/QuestRenderer.asset";
+        private const string PipelinePath = RenderingFolder + "/QuestURP.asset";
+
+        [MenuItem("App Quest 3S/Configure URP for Quest")]
+        public static void ConfigureUrpForQuest()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/App/Settings"))
+                AssetDatabase.CreateFolder("Assets/App", "Settings");
+
+            if (!AssetDatabase.IsValidFolder(RenderingFolder))
+                AssetDatabase.CreateFolder("Assets/App/Settings", "Rendering");
+
+            UniversalRendererData rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+            if (rendererData == null)
+            {
+                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+                rendererData.name = "Quest Renderer";
+                AssetDatabase.CreateAsset(rendererData, RendererPath);
+            }
+
+            UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+            if (pipeline == null)
+            {
+                pipeline = UniversalRenderPipelineAsset.Create(rendererData);
+                pipeline.name = "Quest URP";
+                pipeline.supportsHDR = false;
+                pipeline.msaaSampleCount = 2;
+                pipeline.renderScale = 1f;
+                pipeline.shadowDistance = 0f;
+                AssetDatabase.CreateAsset(pipeline, PipelinePath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+
+            EditorUtility.SetDirty(rendererData);
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            EditorUtility.DisplayDialog(
+                "App Quest 3S",
+                "URP foi configurado como pipeline padrão. Revise os ajustes XR e o Project Setup Tool da Meta antes de compilar.",
+                "OK");
+        }
 
         [MenuItem("App Quest 3S/Generate Starter Scene")]
         public static void GenerateStarterScene()
         {
+            ConfigureUrpForQuest();
             Directory.CreateDirectory("Assets/App/Scenes");
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
