@@ -134,7 +134,7 @@ if "compressed = true" not in media_player:
     raise SystemExit("Local audio should use compressed in-memory AudioClip mode.")
 if "PlayNext();" not in media_player or "_trackEndHandled" not in media_player:
     raise SystemExit("Local playlist automatic advance logic is missing.")
-for marker in ("PlayPrevious", "AdjustVolume", "private void Stop()"):
+for marker in ("PlayPrevious", "AdjustVolume", "public void Stop()"):
     if marker not in media_player:
         raise SystemExit(f"Local media controls are missing: {marker}")
 
