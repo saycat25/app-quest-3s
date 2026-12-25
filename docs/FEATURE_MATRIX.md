@@ -14,7 +14,7 @@ Estados:
 | Navegação | Seleção, voltar e recentralizar | P0 | Implementado no repositório | Gatilho, botão secundário e botão de recentralização para o campo de visão atual |
 | Build | ARM64, IL2CPP, Android API 32/34 | P0 | Implementado no repositório | Valores de base configurados pelo Editor script |
 | Dados | Preferências locais | P0 | Implementado no repositório | Tema, escala e háptica em JSON |
-| Qualidade | Testes Edit Mode para SettingsStore, AppSettings e catálogo de módulos | P0 | Implementado no repositório | Treze testes/casos escritos; ainda não executados no Unity Test Runner |
+| Qualidade | Testes Edit Mode para SettingsStore, AppSettings e catálogo de módulos | P0 | Implementado no repositório | Quatorze testes/casos escritos; ainda não executados no Unity Test Runner |
 | Informação | Relógio, data, dia da semana e fuso | P1 | Implementado no repositório | Atualização em tempo real e sem internet |
 | Dispositivo | Modelo, sistema, bateria, controladores e conectividade | P1 | Implementado no repositório | Somente valores expostos pelas APIs; não mostra SSID ou dados privados |
 | Monitor | FPS do app, refresh rate, GPU time e frames perdidos | P1 | Implementado no repositório | Estatísticas opcionais do XR runtime; podem ficar indisponíveis |
