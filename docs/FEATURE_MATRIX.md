@@ -8,7 +8,7 @@ Estados:
 
 | Área | Recurso | Prioridade | Estado | Observações |
 |---|---|---:|---|---|
-| Experiência | Ambiente VR próprio | P0 | Implementado no repositório | Cena procedural, halos orbitais animados e moldura holográfica |
+| Experiência | Ambiente VR próprio | P0 | Implementado no repositório | Cena procedural, malha combinada de pontos, halos orbitais animados e moldura holográfica |
 | Experiência | Painéis 3D interativos | P0 | Implementado no repositório | Botões, colliders e hover |
 | XR | Pose do HMD | P0 | Implementado no repositório | Requer OpenXR e Input System configurados |
 | Navegação | Seleção e voltar pelos controles | P0 | Implementado no repositório | Gatilho e botão secundário |
@@ -20,7 +20,7 @@ Estados:
 | Personalização | Dois temas e escala de UI | P1 | Implementado no repositório | Persistência local |
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
 | Mídia | Playback local | P1 | Implementado no repositório | AudioClip comprimido em memória; falta validar no Quest |
-| Mídia | Play/Pause, próxima faixa e parar | P1 | Implementado no repositório | Interface básica |
+| Mídia | Play/Pause, anterior/próxima, parar e volume | P1 | Implementado no repositório | Interface básica; sem playlist visual avançada |
 | Mídia | Biblioteca visual, volume, faixa anterior e capas | P2 | Não implementado | Próxima evolução do módulo |
 | Mídia | Streaming e letras sincronizadas | P2 | Em investigação | Dependem de API oficial, autenticação e direitos aplicáveis |
 | Informação | Clima | P2 | Em investigação | Provedor online e conectividade |
