@@ -1,19 +1,23 @@
 # App Quest 3S
 
-Aplicativo de realidade virtual independente para execução nativa no Meta Quest 3S. O produto tem interface e ferramentas próprias; não é um companheiro virtual, assistente, mod do VRChat ou cliente dependente de PC.
+Aplicativo de realidade virtual independente para execução nativa no Meta Quest 3S. O produto tem identidade e ferramentas próprias; não é um companheiro virtual, assistente, mod do VRChat ou cliente dependente de PC.
 
-## Estado atual
+## Estado do projeto
 
-O repositório agora inclui uma base de projeto Unity e uma primeira implementação do shell imersivo:
-- ambiente 3D procedural;
-- câmera XR com Tracked Pose Driver;
-- raios de seleção para os controles;
-- páginas de navegação e catálogo de módulos;
-- relógio e informações básicas do dispositivo, quando disponibilizadas;
-- configurações locais de tema e escala;
-- ferramenta do Editor para gerar cena inicial e solicitar build Android.
+O repositório contém uma fundação Unity e uma primeira implementação do shell imersivo, incluindo:
 
-**Ainda não é uma versão final pronta para distribuição.** A configuração OpenXR precisa ser confirmada no Unity, e o projeto ainda precisa ser compilado e testado no Quest 3S. Mídia, streaming, letras, clima, tracking corporal e integrações externas seguem em aberto.
+- ambiente 3D procedural e painel espacial;
+- câmera XR com pose do HMD;
+- raios de interação, gatilho para seleção e botão secundário para voltar;
+- navegação por páginas e catálogo de módulos;
+- relógio, data e informações básicas do dispositivo quando fornecidas pelas APIs;
+- preferências locais de tema e escala;
+- importação de áudio pelo seletor de documentos Android para o armazenamento privado do app;
+- reprodução local de áudio com controles básicos (MP3, WAV e OGG);
+- ferramenta do Editor para gerar a cena inicial e solicitar uma build Android;
+- verificação estática de arquivos e manifesto.
+
+**Ainda não é uma versão final pronta para distribuição.** O projeto precisa ser aberto no Unity, configurado para OpenXR/Meta Quest, compilado e testado em um Quest 3S real. Spotify, letras sincronizadas, clima, hand tracking, tracking corporal avançado e outras integrações externas ainda não estão implementados.
 
 ## Abrir o projeto
 
@@ -36,8 +40,8 @@ Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Depois
 - XR Plug-in Management 4.5.0
 - Android ARM64 / IL2CPP
 
-As versões de pacotes são declaradas no manifesto do projeto. A configuração do runtime OpenXR deve ser validada no Editor, seguindo a documentação da Meta.
+As versões dos pacotes estão declaradas em `UnityProject/Packages/manifest.json`. A configuração XR precisa ser habilitada e verificada no Editor conforme os passos da documentação da Meta.
 
 ## Validação
 
-O workflow do GitHub executa verificações estáticas dos arquivos e do manifesto. Isso não substitui a compilação C#, a geração do APK ou testes no hardware real.
+O workflow do GitHub executa verificações estáticas da estrutura, XML e manifesto. Isso não substitui compilação C#, configuração OpenXR, geração do APK ou testes no hardware real.
