@@ -157,6 +157,7 @@ catalog_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "AppModuleCatalogTe
 button_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "WorldButtonTests.cs").read_text(encoding="utf-8")
 for marker in (
     "Normalize_ClampsThemeAndScale_AndUpgradesSchema",
+    "Normalize_ClampsUiScaleToMinimum",
     "SaveAndLoad_PreservesUserPreferences",
     "Load_LegacySchema_EnablesHapticsByDefault",
     "Load_MissingFile_ReturnsSafeDefaults",
