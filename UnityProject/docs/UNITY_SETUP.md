@@ -49,7 +49,7 @@ Os nomes e a localização de algumas opções podem variar entre versões do Un
 3. Selecione Generate Starter Scene. Esse comando também garante que a configuração URP exista, cria Assets/App/Scenes/Main.unity e registra a cena em Build Settings.
 4. O comando configura o identificador de aplicação, Android ARM64 e IL2CPP.
 
-Os assets URP são gravados em Assets/App/Settings/Rendering. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real.
+Os assets URP são gravados em Assets/App/Settings/Rendering. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real. O ambiente combina os pontos luminosos em uma malha para reduzir objetos e renderers independentes.
 
 O gerador aplica minSdkVersion 32 e targetSdkVersion 34 conforme a tabela atual da Meta para apps imersivos. A Meta recomenda mínimo 32, aceita atualmente 29–34 e define API 34 como alvo para novos apps criados no Developer Dashboard a partir de 15 de janeiro de 2027.
 
@@ -67,7 +67,7 @@ Estrutura:
 - `src/main/java/com/appquest3s/media/MediaPicker.java`
 - `src/main/java/com/appquest3s/media/MediaPickerActivity.java`
 
-O plugin usa o formato Android Library documentado pelo Unity. A importação e a reprodução ainda precisam ser compiladas e testadas no Quest 3S.
+O plugin usa o formato Android Library documentado pelo Unity. O build.gradle declara explicitamente o namespace `com.appquest3s.media` para compatibilidade com Android Gradle Plugin moderno. A importação e a reprodução ainda precisam ser compiladas e testadas no Quest 3S.
 
 ## Gerar APK
 
