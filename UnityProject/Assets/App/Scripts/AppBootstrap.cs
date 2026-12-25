@@ -729,12 +729,17 @@ namespace QuestApp
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayNext();
             });
-            CreateButton("VOLUME -", new Vector3(-0.49f, -0.62f, 0.055f), new Vector2(0.9f, 0.13f), () =>
+            CreateButton("VOL -", new Vector3(-0.7f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.AdjustVolume(-0.1f);
             });
-            CreateButton("VOLUME +", new Vector3(0.49f, -0.62f, 0.055f), new Vector2(0.9f, 0.13f), () =>
+            CreateButton("PARAR", new Vector3(0f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.Stop();
+            });
+            CreateButton("VOL +", new Vector3(0.7f, -0.62f, 0.055f), new Vector2(0.65f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.AdjustVolume(0.1f);
