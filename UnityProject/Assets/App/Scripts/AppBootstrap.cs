@@ -140,7 +140,8 @@ namespace QuestApp
                 new InputAction("Head Position", InputActionType.PassThrough, "<XRHMD>/centerEyePosition", expectedControlType: "Vector3"));
             poseDriver.rotationInput = new InputActionProperty(
                 new InputAction("Head Rotation", InputActionType.PassThrough, "<XRHMD>/centerEyeRotation", expectedControlType: "Quaternion"));
-            poseDriver.trackingType = TrackedPoseDriver.TrackingType.PositionAndRotation;
+            poseDriver.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
+            poseDriver.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
             poseDriver.ignoreTrackingState = true;
         }
 
