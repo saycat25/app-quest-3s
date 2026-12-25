@@ -356,6 +356,39 @@ namespace QuestApp
             }
         }
 
+        private void RecenterInterface()
+        {
+            if (_cameraTransform == null)
+                return;
+
+            Vector3 forward = _cameraTransform.forward;
+            forward.y = 0f;
+
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = Vector3.forward;
+
+            forward.Normalize();
+
+            _uiAnchorPosition = _cameraTransform.position + forward * 2.15f;
+            _uiAnchorRotation = Quaternion.LookRotation(-forward, Vector3.up);
+            _uiAnchorInitialized = true;
+
+            if (_panelRoot != null)
+            {
+                _panelRoot.position = _uiAnchorPosition;
+                _panelRoot.rotation = _uiAnchorRotation;
+            }
+
+            if (_distantHalo != null)
+            {
+                _distantHalo.position = _uiAnchorPosition + forward * 2.3f;
+                _distantHalo.rotation = _uiAnchorRotation * Quaternion.Euler(90f, 0f, 0f);
+            }
+
+            if (_starFieldRoot != null)
+                _starFieldRoot.rotation = Quaternion.LookRotation(forward, Vector3.up);
+        }
+
         private void CreateEnvironment()
         {
             GameObject environmentObject = new GameObject("Environment Root");
@@ -1000,13 +1033,18 @@ namespace QuestApp
                     _raycaster.SetHapticsEnabled(_settings.hapticsEnabled);
                 ShowPage(Page.Settings);
             });
-            CreateButton("UI -", new Vector3(-0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("UI -", new Vector3(-0.68f, -0.51f, 0.055f), new Vector2(0.62f, 0.18f), () =>
             {
                 _settings.uiScale = Mathf.Max(0.85f, _settings.uiScale - 0.05f);
                 SaveSettings();
                 ShowPage(Page.Settings);
             });
-            CreateButton("VOLTAR", new Vector3(0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Home));
+            CreateButton("RECENTRALIZAR", new Vector3(0f, -0.51f, 0.055f), new Vector2(0.88f, 0.18f), () =>
+            {
+                RecenterInterface();
+                ShowPage(Page.Settings);
+            });
+            CreateButton("VOLTAR", new Vector3(0.68f, -0.51f, 0.055f), new Vector2(0.62f, 0.18f), () => ShowPage(Page.Home));
         }
 
         private void DrawIntegrations()
