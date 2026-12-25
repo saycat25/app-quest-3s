@@ -847,7 +847,7 @@ namespace QuestApp
             DateTime now = DateTime.Now;
             TimeSpan offset = TimeZoneInfo.Local.GetUtcOffset(now);
             string sign = offset < TimeSpan.Zero ? "-" : "+";
-            string timeZone = "UTC" + sign + offset.Duration().ToString(@"hh\\:mm");
+            string timeZone = "UTC" + sign + offset.Duration().ToString(@"hh\:mm");
 
             string network = Application.internetReachability == NetworkReachability.NotReachable
                 ? "Sem conexão de rede"
