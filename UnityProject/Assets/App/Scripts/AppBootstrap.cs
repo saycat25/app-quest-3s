@@ -69,6 +69,7 @@ namespace QuestApp
             CreateTrackingOrigin();
             StartCoroutine(ConfigureFloorTrackingOrigin());
             CreateEnvironment();
+            CreateOrbitalEnvironment();
             CreateRaycaster();
             InitializeMediaModule();
             ShowPage(Page.Home);
@@ -280,6 +281,149 @@ namespace QuestApp
             }
         }
 
+        private void CreatePanelDecorations()
+        {
+            float halfWidth = 1.08f;
+            float halfHeight = 0.72f;
+            float frontZ = 0.052f;
+
+            CreatePanelLine("Holographic Panel Frame", new[]
+            {
+                new Vector3(-halfWidth, -halfHeight, frontZ),
+                new Vector3(-halfWidth, halfHeight, frontZ),
+                new Vector3(halfWidth, halfHeight, frontZ),
+                new Vector3(halfWidth, -halfHeight, frontZ),
+                new Vector3(-halfWidth, -halfHeight, frontZ)
+            }, 0.006f);
+
+            CreatePanelLine("Header Accent", new[]
+            {
+                new Vector3(-1.0f, 0.43f, frontZ),
+                new Vector3(1.0f, 0.43f, frontZ)
+            }, 0.004f);
+
+            CreatePanelLine("Left Accent", new[]
+            {
+                new Vector3(-1.035f, -0.59f, frontZ),
+                new Vector3(-1.035f, 0.30f, frontZ)
+            }, 0.003f);
+
+            CreatePanelLine("Right Accent", new[]
+            {
+                new Vector3(1.035f, -0.59f, frontZ),
+                new Vector3(1.035f, 0.30f, frontZ)
+            }, 0.003f);
+        }
+
+        private void CreatePanelLine(string objectName, Vector3[] points, float width)
+        {
+            GameObject lineObject = new GameObject(objectName);
+            lineObject.transform.SetParent(_panelRoot, false);
+
+            LineRenderer line = lineObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = false;
+            line.positionCount = points.Length;
+            line.SetPositions(points);
+            line.startWidth = width;
+            line.endWidth = width;
+            line.numCapVertices = 2;
+            line.sharedMaterial = _rayMaterial;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+        }
+
+        private void CreateOrbitalEnvironment()
+        {
+            CreateTorus("Primary Ground Halo", new Vector3(0f, -0.005f, 0f),
+                Quaternion.identity, 2.2f, 0.018f, _theme.Accent, 2.5f);
+
+            CreateTorus("Secondary Ground Halo", new Vector3(0f, 0.012f, 0f),
+                Quaternion.identity, 1.82f, 0.009f, _theme.AccentSecondary, -4f);
+
+            CreateTorus("Distant Vertical Halo", new Vector3(0f, 1.75f, 4.4f),
+                Quaternion.Euler(90f, 0f, 0f), 1.55f, 0.014f, _theme.AccentSecondary, 1.2f);
+        }
+
+        private void CreateTorus(string objectName, Vector3 position, Quaternion rotation, float radius, float tubeRadius, Color color, float rotationSpeed)
+        {
+            GameObject torus = new GameObject(objectName);
+            torus.transform.position = position;
+            torus.transform.rotation = rotation;
+
+            MeshFilter filter = torus.AddComponent<MeshFilter>();
+            filter.sharedMesh = BuildTorusMesh(radius, tubeRadius, 72, 10);
+
+            MeshRenderer renderer = torus.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = CreateMaterial(color, color, 1.1f);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            AmbientRotation animation = torus.AddComponent<AmbientRotation>();
+            animation.Initialize(Vector3.up, rotationSpeed);
+        }
+
+        private static Mesh BuildTorusMesh(float radius, float tubeRadius, int segments, int tubeSegments)
+        {
+            int ringSize = tubeSegments + 1;
+            Vector3[] vertices = new Vector3[(segments + 1) * ringSize];
+            Vector2[] uv = new Vector2[vertices.Length];
+            int[] triangles = new int[segments * tubeSegments * 6];
+
+            for (int i = 0; i <= segments; i++)
+            {
+                float theta = (float)i / segments * Mathf.PI * 2f;
+                float cosTheta = Mathf.Cos(theta);
+                float sinTheta = Mathf.Sin(theta);
+
+                for (int j = 0; j <= tubeSegments; j++)
+                {
+                    float phi = (float)j / tubeSegments * Mathf.PI * 2f;
+                    float cosPhi = Mathf.Cos(phi);
+                    float sinPhi = Mathf.Sin(phi);
+
+                    int index = i * ringSize + j;
+                    float radial = radius + tubeRadius * cosPhi;
+
+                    vertices[index] = new Vector3(
+                        radial * cosTheta,
+                        tubeRadius * sinPhi,
+                        radial * sinTheta);
+
+                    uv[index] = new Vector2((float)i / segments, (float)j / tubeSegments);
+                }
+            }
+
+            int triangleIndex = 0;
+            for (int i = 0; i < segments; i++)
+            {
+                for (int j = 0; j < tubeSegments; j++)
+                {
+                    int a = i * ringSize + j;
+                    int b = (i + 1) * ringSize + j;
+                    int c = (i + 1) * ringSize + j + 1;
+                    int d = i * ringSize + j + 1;
+
+                    triangles[triangleIndex++] = a;
+                    triangles[triangleIndex++] = b;
+                    triangles[triangleIndex++] = d;
+                    triangles[triangleIndex++] = b;
+                    triangles[triangleIndex++] = c;
+                    triangles[triangleIndex++] = d;
+                }
+            }
+
+            Mesh mesh = new Mesh
+            {
+                name = "Procedural Torus",
+                vertices = vertices,
+                uv = uv,
+                triangles = triangles
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         private void CreateRaycaster()
         {
             GameObject raycasterObject = new GameObject("Controller UI Interaction");
@@ -359,6 +503,7 @@ namespace QuestApp
             panelSurface.transform.localPosition = Vector3.zero;
             panelSurface.transform.localScale = new Vector3(2.2f, 1.48f, 0.075f);
             panelSurface.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
+            CreatePanelDecorations();
 
             CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, 0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
 
