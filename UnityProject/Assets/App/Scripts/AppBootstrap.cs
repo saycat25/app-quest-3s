@@ -755,7 +755,7 @@ namespace QuestApp
             if (page != Page.MediaLibrary)
             {
                 float footerY = page == Page.Media ? -0.73f : -0.64f;
-                CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, footerY, 0.055f), 30, 0.00105f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+                CreateText("QUEST 3S  •  STANDALONE  •  v" + Application.version, new Vector3(0f, footerY, 0.055f), 30, 0.00105f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
             }
         }
 
