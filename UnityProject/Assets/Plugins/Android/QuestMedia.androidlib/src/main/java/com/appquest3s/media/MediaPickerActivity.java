@@ -7,7 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 
-import com.unity3d.player.UnityPlayer;
+import android.util.Log;
+import java.lang.reflect.Method;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -45,7 +46,7 @@ public final class MediaPickerActivity extends Activity {
         }
 
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
-            UnityPlayer.UnitySendMessage(RECEIVER_OBJECT, "OnMediaImportCancelled", "");
+            sendUnityMessage("OnMediaImportCancelled", "");
             finish();
             return;
         }
@@ -53,7 +54,7 @@ public final class MediaPickerActivity extends Activity {
         Uri uri = data.getData();
         try {
             File imported = copyIntoPrivateMediaFolder(uri);
-            UnityPlayer.UnitySendMessage(RECEIVER_OBJECT, "OnMediaImported", imported.getAbsolutePath());
+            sendUnityMessage("OnMediaImported", imported.getAbsolutePath());
         } catch (Exception exception) {
             sendError(exception.getMessage());
         }
@@ -155,6 +156,17 @@ public final class MediaPickerActivity extends Activity {
 
     private void sendError(String message) {
         String safeMessage = message == null ? "Erro desconhecido" : message;
-        UnityPlayer.UnitySendMessage(RECEIVER_OBJECT, "OnMediaImportError", safeMessage);
+        sendUnityMessage("OnMediaImportError", safeMessage);
+    }
+
+    private static void sendUnityMessage(String methodName, String message) {
+        try {
+            Class<?> unityPlayer = Class.forName("com.unity3d.player.UnityPlayer");
+            Method sendMessage = unityPlayer.getMethod(
+                "UnitySendMessage", String.class, String.class, String.class);
+            sendMessage.invoke(null, RECEIVER_OBJECT, methodName, message);
+        } catch (Exception exception) {
+            Log.e("QuestMediaPicker", "Could not notify Unity about media import.", exception);
+        }
     }
 }
