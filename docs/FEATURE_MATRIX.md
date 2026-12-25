@@ -20,8 +20,9 @@ Estados:
 | Personalização | Dois temas, escala de UI e háptica | P1 | Implementado no repositório | Preferências locais; háptica pode ser desativada |
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
 | Mídia | Playback local | P1 | Implementado no repositório | AudioClip comprimido em memória; falta validar no Quest |
+| Mídia | Biblioteca paginada e seleção direta | P1 | Implementado no repositório | Lista local de faixas com navegação e seleção por controle VR |
 | Mídia | Play/Pause, anterior/próxima, parar e volume | P1 | Implementado no repositório | Interface básica; sem playlist visual avançada |
-| Mídia | Biblioteca visual, volume, faixa anterior e capas | P2 | Não implementado | Próxima evolução do módulo |
+| Mídia | Capas, metadados e busca na biblioteca | P2 | Não implementado | Próxima evolução do módulo |
 | Mídia | Streaming e letras sincronizadas | P2 | Em investigação | Dependem de API oficial, autenticação e direitos aplicáveis |
 | Informação | Clima | P2 | Em investigação | Provedor online e conectividade |
 | Interação | Hand tracking | P2 | Em investigação | Não integrado |
