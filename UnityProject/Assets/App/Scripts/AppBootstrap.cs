@@ -37,6 +37,7 @@ namespace QuestApp
         private Transform _cameraTransform;
         private Transform _panelRoot;
         private Transform _distantHalo;
+        private Transform _starFieldRoot;
         private Vector3 _uiAnchorPosition = new Vector3(0f, 1.55f, 2.15f);
         private Quaternion _uiAnchorRotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
         private bool _uiAnchorInitialized;
@@ -238,7 +239,7 @@ namespace QuestApp
         {
             var inputSubsystems = new List<XRInputSubsystem>();
 
-            for (int attempt = 0; attempt < 80; attempt++)
+            for (int attempt = 0; attempt < 12; attempt++)
             {
                 inputSubsystems.Clear();
                 SubsystemManager.GetInstances(inputSubsystems);
@@ -295,6 +296,9 @@ namespace QuestApp
                 _distantHalo.position = _uiAnchorPosition + forward * 2.3f;
                 _distantHalo.rotation = _uiAnchorRotation * Quaternion.Euler(90f, 0f, 0f);
             }
+
+            if (_starFieldRoot != null)
+                _starFieldRoot.rotation = Quaternion.LookRotation(forward, Vector3.up);
         }
 
         private void CreateEnvironment()
@@ -387,6 +391,7 @@ namespace QuestApp
             _environmentMeshes.Add(mesh);
 
             GameObject starField = new GameObject("Combined Ambient Star Field");
+            _starFieldRoot = starField.transform;
             MeshFilter filter = starField.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
 
