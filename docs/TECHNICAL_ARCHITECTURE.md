@@ -29,7 +29,7 @@ AppBootstrap coordena ciclo de vida, navegação, tema e criação da interface.
 Cada funcionalidade tem entrada própria no catálogo. O módulo Mídia importa arquivos locais e reproduz formatos suportados pelo runtime; Integrações permanece opcional.
 
 ### Platform Adapters
-A pose do HMD usa Input System TrackedPoseDriver. No início, o app solicita TrackingOriginModeFlags.Floor ao XRInputSubsystem; se o runtime não disponibilizar Floor, registra um aviso e mantém o modo padrão. O estado do dispositivo consulta somente SystemInfo e Unity XR Input Devices. A página de monitor exibe FPS do app calculado por tempo entre frames e tenta obter refresh rate, tempo de GPU e contagem de frames perdidos por XRDisplaySubsystem; todo valor não suportado é explicitamente marcado como indisponível.
+A pose do HMD usa Input System TrackedPoseDriver. No início, o app solicita TrackingOriginModeFlags.Floor ao XRInputSubsystem; se o runtime não disponibilizar Floor, registra um aviso e mantém o modo padrão. O estado do dispositivo consulta somente SystemInfo e Unity XR Input Devices. A página de monitor exibe FPS do app calculado por tempo entre frames e tenta obter refresh rate, tempo de GPU e contagem de frames perdidos por XRDisplaySubsystem. A contagem de frames perdidos é consultada a cada frame porque a API informa o número desde a atualização anterior; o texto na interface é atualizado em intervalos maiores. Todo valor não suportado é explicitamente marcado como indisponível.
 
 ### Data
 SettingsStore salva AppSettings em JSON em Application.persistentDataPath. O modelo normaliza valores antes de carregar ou gravar.
