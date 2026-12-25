@@ -38,6 +38,7 @@ namespace QuestApp
         private TextMesh _deviceSummaryText;
         private TextMesh _mediaStatusText;
         private LocalMediaPlayer _mediaPlayer;
+        private WorldUiRaycaster _raycaster;
         private Page _currentPage;
         private Material _panelMaterial;
         private Material _buttonMaterial;
@@ -253,8 +254,8 @@ namespace QuestApp
         {
             GameObject raycasterObject = new GameObject("Controller UI Interaction");
             raycasterObject.transform.SetParent(_trackingOrigin, false);
-            WorldUiRaycaster raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
-            raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack);
+            _raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
+            _raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack);
         }
 
         private void HandleControllerBack()
