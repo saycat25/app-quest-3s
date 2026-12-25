@@ -1,0 +1,119 @@
+using UnityEngine;
+using UnityEngine.XR;
+using QuestApp.UI;
+
+namespace QuestApp.XR
+{
+    public sealed class WorldUiRaycaster : MonoBehaviour
+    {
+        private sealed class RayState
+        {
+            public XRNode Node;
+            public LineRenderer Line;
+            public WorldButton Hovered;
+            public bool TriggerWasPressed;
+        }
+
+        [SerializeField] private Transform trackingOrigin;
+        [SerializeField] private float rayLength = 6f;
+
+        private RayState _left;
+        private RayState _right;
+
+        public void Initialize(Transform origin, Material rayMaterial)
+        {
+            trackingOrigin = origin;
+            _left = CreateState(XRNode.LeftHand, "Left Controller Ray", rayMaterial);
+            _right = CreateState(XRNode.RightHand, "Right Controller Ray", rayMaterial);
+        }
+
+        private RayState CreateState(XRNode node, string objectName, Material material)
+        {
+            GameObject rayObject = new GameObject(objectName);
+            rayObject.transform.SetParent(transform, false);
+
+            LineRenderer line = rayObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.positionCount = 2;
+            line.startWidth = 0.004f;
+            line.endWidth = 0.0015f;
+            line.numCapVertices = 2;
+            line.sharedMaterial = material;
+            line.enabled = false;
+
+            return new RayState { Node = node, Line = line };
+        }
+
+        private void Update()
+        {
+            if (trackingOrigin == null)
+                return;
+
+            UpdateRay(_left);
+            UpdateRay(_right);
+        }
+
+        private void UpdateRay(RayState state)
+        {
+            InputDevice device = InputDevices.GetDeviceAtXRNode(state.Node);
+            if (!device.isValid ||
+                !device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 localPosition) ||
+                !device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion localRotation))
+            {
+                SetHovered(state, null);
+                state.Line.enabled = false;
+                state.TriggerWasPressed = false;
+                return;
+            }
+
+            Vector3 origin = trackingOrigin.TransformPoint(localPosition);
+            Quaternion rotation = trackingOrigin.rotation * localRotation;
+            Vector3 direction = rotation * Vector3.forward;
+
+            state.Line.enabled = true;
+            state.Line.SetPosition(0, origin);
+            state.Line.SetPosition(1, origin + direction * rayLength);
+
+            WorldButton target = null;
+            if (Physics.Raycast(new Ray(origin, direction), out RaycastHit hit, rayLength, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                target = hit.collider.GetComponent<WorldButton>();
+                if (target == null)
+                    target = hit.collider.GetComponentInParent<WorldButton>();
+            }
+
+            SetHovered(state, target);
+
+            bool triggerPressed = false;
+            device.TryGetFeatureValue(CommonUsages.triggerButton, out triggerPressed);
+
+            if (triggerPressed && !state.TriggerWasPressed && target != null)
+                target.Press();
+
+            state.TriggerWasPressed = triggerPressed;
+        }
+
+        private static void SetHovered(RayState state, WorldButton target)
+        {
+            if (state.Hovered == target)
+                return;
+
+            if (state.Hovered != null)
+                state.Hovered.SetHovered(false);
+
+            state.Hovered = target;
+
+            if (state.Hovered != null)
+                state.Hovered.SetHovered(true);
+        }
+
+        private void OnDestroy()
+        {
+            if (_left != null && _left.Hovered != null)
+                _left.Hovered.SetHovered(false);
+
+            if (_right != null && _right.Hovered != null)
+                _right.Hovered.SetHovered(false);
+        }
+    }
+}
