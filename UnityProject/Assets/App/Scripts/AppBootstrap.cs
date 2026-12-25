@@ -199,11 +199,14 @@ namespace QuestApp
 
         private static Material CreateMaterial(Color color, Color emission, float emissionStrength)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            if (shader == null) shader = Shader.Find("Unlit/Color");
+            Material template = Resources.Load<Material>("AppBaseMaterial");
+            if (template == null)
+            {
+                Debug.LogError("AppBaseMaterial is missing. Run App Quest 3S > Generate Starter Scene in the Unity Editor.");
+                return null;
+            }
 
-            Material material = new Material(shader);
+            Material material = new Material(template);
             if (material.HasProperty("_BaseColor"))
                 material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Color"))
