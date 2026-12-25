@@ -319,7 +319,8 @@ namespace QuestApp
                 case Page.Integrations: DrawIntegrations(); break;
             }
 
-            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, -0.64f, 0.055f), 36, 0.0012f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+            float footerY = page == Page.Media ? -0.70f : -0.64f;
+            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, footerY, 0.055f), 32, 0.0011f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
         }
 
         private void DrawHome()
@@ -389,25 +390,35 @@ namespace QuestApp
                 _mediaPlayer != null ? _mediaPlayer.StatusText : "Mecanismo de áudio indisponível.",
                 new Vector3(-0.82f, 0.17f, 0.055f), 30, 0.00105f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
 
-            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.32f, 0.055f), new Vector2(0.9f, 0.19f), () =>
+            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.27f, 0.055f), new Vector2(0.9f, 0.16f), () =>
             {
                 if (!MediaFilePicker.OpenAudioPicker() && _mediaPlayer != null)
                     _mediaPlayer.SetMessage("Importação disponível no build Android/Quest.");
             });
-            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.32f, 0.055f), new Vector2(0.9f, 0.19f), () =>
+            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.27f, 0.055f), new Vector2(0.9f, 0.16f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayPause();
             });
-            CreateButton("PRÓXIMA FAIXA", new Vector3(-0.49f, -0.53f, 0.055f), new Vector2(0.9f, 0.17f), () =>
+            CreateButton("ANTERIOR", new Vector3(-0.49f, -0.45f, 0.055f), new Vector2(0.9f, 0.15f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.PlayPrevious();
+            });
+            CreateButton("PRÓXIMA", new Vector3(0.49f, -0.45f, 0.055f), new Vector2(0.9f, 0.15f), () =>
             {
                 if (_mediaPlayer != null)
                     _mediaPlayer.PlayNext();
             });
-            CreateButton("PARAR", new Vector3(0.49f, -0.53f, 0.055f), new Vector2(0.9f, 0.17f), () =>
+            CreateButton("VOLUME -", new Vector3(-0.49f, -0.62f, 0.055f), new Vector2(0.9f, 0.13f), () =>
             {
                 if (_mediaPlayer != null)
-                    _mediaPlayer.Stop();
+                    _mediaPlayer.AdjustVolume(-0.1f);
+            });
+            CreateButton("VOLUME +", new Vector3(0.49f, -0.62f, 0.055f), new Vector2(0.9f, 0.13f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.AdjustVolume(0.1f);
             });
         }
 
