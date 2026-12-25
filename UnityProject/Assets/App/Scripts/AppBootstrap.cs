@@ -842,6 +842,21 @@ namespace QuestApp
             CreateButton("VOLTAR", new Vector3(0f, -0.5f, 0.055f), new Vector2(0.85f, 0.2f), () => ShowPage(Page.Home));
         }
 
+        private static string GetNetworkStatus()
+        {
+            switch (Application.internetReachability)
+            {
+                case NetworkReachability.NotReachable:
+                    return "Sem conexão detectada";
+                case NetworkReachability.ReachableViaLocalAreaNetwork:
+                    return "Rede local / Wi-Fi detectada";
+                case NetworkReachability.ReachableViaCarrierDataNetwork:
+                    return "Rede móvel detectada";
+                default:
+                    return "Indisponível";
+            }
+        }
+
         private string GetInformationSummary()
         {
             DateTime now = DateTime.Now;
@@ -849,9 +864,7 @@ namespace QuestApp
             string sign = offset < TimeSpan.Zero ? "-" : "+";
             string timeZone = "UTC" + sign + offset.Duration().ToString(@"hh\:mm");
 
-            string network = Application.internetReachability == NetworkReachability.NotReachable
-                ? "Sem conexão de rede"
-                : "Rede local disponível";
+            string network = GetNetworkStatus();
 
             return "DATA: " + now.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("pt-BR")) +
                    "\\nHORA LOCAL: " + now.ToString("HH:mm:ss") +
@@ -934,11 +947,7 @@ namespace QuestApp
             string graphicsMemory = SystemInfo.graphicsMemorySize > 0
                 ? SystemInfo.graphicsMemorySize + " MB"
                 : "Indisponível";
-            string network = Application.internetReachability == NetworkReachability.NotReachable
-                ? "Sem conexão de rede"
-                : (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork
-                    ? "Rede local / Wi-Fi"
-                    : "Rede móvel");
+            string network = GetNetworkStatus();
             string processorFrequency = SystemInfo.processorFrequency > 0
                 ? SystemInfo.processorFrequency + " MHz"
                 : "frequência indisponível";
