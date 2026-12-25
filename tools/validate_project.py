@@ -28,6 +28,7 @@ required_files = [
     PROJECT / "Assets" / "App" / "Scripts" / "Media" / "MediaImportReceiver.cs",
     PROJECT / "Assets" / "App" / "Editor" / "StarterSceneBuilder.cs",
     PROJECT / "docs" / "UNITY_SETUP.md",
+    PLUGIN / "build.gradle",
     PLUGIN / "src" / "main" / "AndroidManifest.xml",
     PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPicker.java",
     PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java",
@@ -69,6 +70,11 @@ version_text = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text(en
 if "m_EditorVersion:" not in version_text:
     raise SystemExit("ProjectVersion.txt does not declare an Editor version.")
 
+android_gradle = (PLUGIN / "build.gradle").read_text(encoding="utf-8")
+for marker in ('namespace "com.appquest3s.media"', "com.android.library", "unity.compileSdkVersion"):
+    if marker not in android_gradle:
+        raise SystemExit(f"Android library build.gradle is missing: {marker}")
+
 android_manifest = PLUGIN / "src" / "main" / "AndroidManifest.xml"
 try:
     ET.parse(android_manifest)
@@ -98,6 +104,10 @@ required_app_markers = [
     "TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor)",
     "CreateOrbitalEnvironment();",
     "CreatePanelDecorations();",
+    "CreateAmbientStarField(starMaterial);",
+    "private void CreateAmbientStarField(Material starMaterial)",
+    "_starFieldRoot.rotation = Quaternion.LookRotation(forward, Vector3.up)",
+    "attempt < 12",
     "TryGetDisplayRefreshRate",
     "TryGetAppGPUTimeLastFrame",
     "TryGetDroppedFrameCount",
@@ -130,5 +140,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android manifest XML, Android API levels, floor tracking, controller hover, URP, orbital scene, and media integration markers.")
+print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover, URP, combined ambient mesh, and media integration markers.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
