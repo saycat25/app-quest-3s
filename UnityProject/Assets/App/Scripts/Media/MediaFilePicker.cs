@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace QuestApp.Media
@@ -14,7 +15,7 @@ namespace QuestApp.Media
 
                 return true;
             }
-            catch (AndroidJavaException exception)
+            catch (Exception exception)
             {
                 Debug.LogError("Could not open the Android audio picker. " + exception.Message);
                 return false;
