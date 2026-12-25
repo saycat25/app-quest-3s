@@ -54,10 +54,8 @@ namespace QuestApp.Persistence
 
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(settings, true));
 
-                if (File.Exists(_settingsPath))
-                    File.Delete(_settingsPath);
-
-                File.Move(temporaryPath, _settingsPath);
+                File.Copy(temporaryPath, _settingsPath, true);
+                File.Delete(temporaryPath);
                 return true;
             }
             catch (Exception exception)
