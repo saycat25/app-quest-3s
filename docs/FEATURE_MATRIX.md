@@ -8,17 +8,18 @@ Estados:
 
 | Área | Recurso | Prioridade | Estado | Observações |
 |---|---|---:|---|---|
-| Experiência | Ambiente VR próprio | P0 | Implementado no repositório | Cena e ambiente procedural |
+| Experiência | Ambiente VR próprio | P0 | Implementado no repositório | Cena procedural, halos orbitais animados e moldura holográfica |
 | Experiência | Painéis 3D interativos | P0 | Implementado no repositório | Botões, colliders e hover |
 | XR | Pose do HMD | P0 | Implementado no repositório | Requer OpenXR e Input System configurados |
 | Navegação | Seleção e voltar pelos controles | P0 | Implementado no repositório | Gatilho e botão secundário |
 | Build | ARM64, IL2CPP, Android API 32/34 | P0 | Implementado no repositório | Valores de base configurados pelo Editor script |
 | Dados | Preferências locais | P0 | Implementado no repositório | Tema e escala em JSON |
 | Informação | Relógio e data local | P1 | Implementado no repositório | Offline |
-| Dispositivo | Modelo, sistema e bateria | P1 | Implementado no repositório | Somente valores expostos pelas APIs |
+| Dispositivo | Modelo, sistema, bateria e controladores | P1 | Implementado no repositório | Somente valores expostos pelas APIs |
+| Monitor | FPS do app, refresh rate, GPU time e frames perdidos | P1 | Implementado no repositório | Estatísticas opcionais do XR runtime; podem ficar indisponíveis |
 | Personalização | Dois temas e escala de UI | P1 | Implementado no repositório | Persistência local |
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
-| Mídia | Playback local | P1 | Implementado no repositório | AudioSource + UnityWebRequest; falta validar no Quest |
+| Mídia | Playback local | P1 | Implementado no repositório | AudioClip comprimido em memória; falta validar no Quest |
 | Mídia | Play/Pause, próxima faixa e parar | P1 | Implementado no repositório | Interface básica |
 | Mídia | Biblioteca visual, volume, faixa anterior e capas | P2 | Não implementado | Próxima evolução do módulo |
 | Mídia | Streaming e letras sincronizadas | P2 | Em investigação | Dependem de API oficial, autenticação e direitos aplicáveis |
