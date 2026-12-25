@@ -231,7 +231,26 @@ namespace QuestApp
             GameObject raycasterObject = new GameObject("Controller UI Interaction");
             raycasterObject.transform.SetParent(_trackingOrigin, false);
             WorldUiRaycaster raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
-            raycaster.Initialize(_trackingOrigin, _rayMaterial);
+            raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack);
+        }
+
+        private void HandleControllerBack()
+        {
+            switch (_currentPage)
+            {
+                case Page.Media:
+                case Page.Device:
+                case Page.Information:
+                case Page.Settings:
+                    ShowPage(Page.Home);
+                    break;
+                case Page.Integrations:
+                    ShowPage(Page.Modules);
+                    break;
+                case Page.Modules:
+                    ShowPage(Page.Home);
+                    break;
+            }
         }
 
         private void InitializeMediaModule()
