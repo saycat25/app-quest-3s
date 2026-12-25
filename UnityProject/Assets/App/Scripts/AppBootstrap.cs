@@ -106,16 +106,35 @@ namespace QuestApp
         private void OnDestroy()
         {
             SaveSettings();
+            ReleaseMaterial(_panelMaterial);
+            ReleaseMaterial(_buttonMaterial);
+            ReleaseMaterial(_buttonHoverMaterial);
+            ReleaseMaterial(_rayMaterial);
+
             if (Instance == this)
                 Instance = null;
         }
 
         private void CreateMaterials()
         {
+            ReleaseMaterial(_panelMaterial);
+            ReleaseMaterial(_buttonMaterial);
+            ReleaseMaterial(_buttonHoverMaterial);
+            ReleaseMaterial(_rayMaterial);
+
             _panelMaterial = CreateMaterial(_theme.Panel, _theme.PanelEdge, 0.15f);
             _buttonMaterial = CreateMaterial(_theme.Button, _theme.Accent, 0.18f);
             _buttonHoverMaterial = CreateMaterial(_theme.ButtonHover, _theme.AccentSecondary, 0.6f);
             _rayMaterial = CreateMaterial(_theme.Accent, _theme.Accent, 1.2f);
+
+            if (_raycaster != null)
+                _raycaster.SetRayMaterial(_rayMaterial);
+        }
+
+        private static void ReleaseMaterial(Material material)
+        {
+            if (material != null)
+                Destroy(material);
         }
 
         private static Material CreateMaterial(Color color, Color emission, float emissionStrength)
@@ -175,6 +194,10 @@ namespace QuestApp
 
         private void CreateEnvironment()
         {
+            Material floorMaterial = CreateMaterial(_theme.Background, _theme.Background, 0.02f);
+            Material platformMaterial = CreateMaterial(_theme.Panel, _theme.Accent, 0.12f);
+            Material starMaterial = CreateMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
+
             RenderSettings.ambientLight = new Color(0.25f, 0.22f, 0.34f);
             RenderSettings.fog = true;
             RenderSettings.fogColor = _theme.Background;
@@ -192,7 +215,7 @@ namespace QuestApp
             floor.name = "Infinite Dark Floor";
             floor.transform.position = new Vector3(0f, -0.035f, 0f);
             floor.transform.localScale = new Vector3(30f, 1f, 30f);
-            floor.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.Background, _theme.Background, 0.02f);
+            floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
             Collider floorCollider = floor.GetComponent<Collider>();
             if (floorCollider != null)
                 Destroy(floorCollider);
@@ -201,7 +224,7 @@ namespace QuestApp
             platform.name = "Central Platform";
             platform.transform.position = new Vector3(0f, -0.12f, 0f);
             platform.transform.localScale = new Vector3(3.7f, 0.045f, 3.7f);
-            platform.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.Panel, _theme.Accent, 0.12f);
+            platform.GetComponent<Renderer>().sharedMaterial = platformMaterial;
             Collider platformCollider = platform.GetComponent<Collider>();
             if (platformCollider != null)
                 Destroy(platformCollider);
@@ -219,7 +242,7 @@ namespace QuestApp
                 star.transform.position = position;
                 float size = UnityEngine.Random.Range(0.012f, 0.035f);
                 star.transform.localScale = Vector3.one * size;
-                star.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
+                star.GetComponent<Renderer>().sharedMaterial = starMaterial;
                 Collider starCollider = star.GetComponent<Collider>();
                 if (starCollider != null)
                     Destroy(starCollider);
