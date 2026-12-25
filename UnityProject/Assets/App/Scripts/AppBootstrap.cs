@@ -396,6 +396,8 @@ namespace QuestApp
 
             GameObject starField = new GameObject("Combined Ambient Star Field");
             _starFieldRoot = starField.transform;
+            AmbientRotation starAnimation = starField.AddComponent<AmbientRotation>();
+            starAnimation.Initialize(Vector3.up, 0.06f);
             MeshFilter filter = starField.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
 
@@ -488,7 +490,7 @@ namespace QuestApp
             renderer.receiveShadows = false;
 
             AmbientRotation animation = torus.AddComponent<AmbientRotation>();
-            animation.Initialize(Vector3.up, rotationSpeed);
+            animation.Initialize(Vector3.right, rotationSpeed);
         }
 
         private static Mesh BuildTorusMesh(float radius, float tubeRadius, int segments, int tubeSegments)
