@@ -911,7 +911,6 @@ namespace QuestApp
                    "\nCONTROLE ESQ.: " + leftBattery +
                    "\nCONTROLE DIR.: " + rightBattery +
                    "\n\nCPU: " + processor +
-                   "\nCPU: " + processor +
                    "\nGPU: " + graphics +
                    "\nMEMÓRIA GRÁFICA (INFO): " + graphicsMemory +
                    "\nRAM TOTAL (INFO): " + memory +
