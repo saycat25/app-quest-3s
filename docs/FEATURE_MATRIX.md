@@ -17,7 +17,7 @@ Estados:
 | Informação | Relógio, data, dia da semana e fuso | P1 | Implementado no repositório | Atualização em tempo real e sem internet |
 | Dispositivo | Modelo, sistema, bateria, controladores e conectividade | P1 | Implementado no repositório | Somente valores expostos pelas APIs; não mostra SSID ou dados privados |
 | Monitor | FPS do app, refresh rate, GPU time e frames perdidos | P1 | Implementado no repositório | Estatísticas opcionais do XR runtime; podem ficar indisponíveis |
-| Personalização | Dois temas e escala de UI | P1 | Implementado no repositório | Persistência local; tema aplicado ao ambiente inteiro |
+| Personalização | Dois temas, escala de UI e háptica | P1 | Implementado no repositório | Preferências locais; háptica pode ser desativada |
 | Mídia | Seletor Android e importação local | P1 | Implementado no repositório | ACTION_OPEN_DOCUMENT, MP3/WAV/OGG, até 100 MB |
 | Mídia | Playback local | P1 | Implementado no repositório | AudioClip comprimido em memória; falta validar no Quest |
 | Mídia | Play/Pause, anterior/próxima, parar e volume | P1 | Implementado no repositório | Interface básica; sem playlist visual avançada |
