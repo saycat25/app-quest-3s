@@ -38,6 +38,78 @@ missing = [str(path.relative_to(ROOT)) for path in required_files if not path.is
 if missing:
     raise SystemExit("Missing required project files:\n- " + "\n- ".join(missing))
 
+def validate_balanced_delimiters(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack: list[tuple[str, int]] = []
+    state = "code"
+    escaped = False
+    index = 0
+
+    while index < len(source):
+        char = source[index]
+        next_char = source[index + 1] if index + 1 < len(source) else ""
+
+        if state == "line_comment":
+            if char == "\\n":
+                state = "code"
+            index += 1
+            continue
+
+        if state == "block_comment":
+            if char == "*" and next_char == "/":
+                state = "code"
+                index += 2
+                continue
+            index += 1
+            continue
+
+        if state in ("string", "char"):
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif (state == "string" and char == '"') or (state == "char" and char == "'"):
+                state = "code"
+            index += 1
+            continue
+
+        if char == "/" and next_char == "/":
+            state = "line_comment"
+            index += 2
+            continue
+        if char == "/" and next_char == "*":
+            state = "block_comment"
+            index += 2
+            continue
+        if char == '"':
+            state = "string"
+            index += 1
+            continue
+        if char == "'":
+            state = "char"
+            index += 1
+            continue
+
+        if char in "([{":
+            stack.append((char, index))
+        elif char in pairs:
+            if not stack or stack[-1][0] != pairs[char]:
+                raise SystemExit(f"Unbalanced delimiter in {path.relative_to(ROOT)} at offset {index}.")
+            stack.pop()
+
+        index += 1
+
+    if state in ("block_comment", "string", "char"):
+        raise SystemExit(f"Unclosed {state} in {path.relative_to(ROOT)}.")
+    if stack:
+        delimiter, offset = stack[-1]
+        raise SystemExit(f"Unclosed delimiter {delimiter} in {path.relative_to(ROOT)} at offset {offset}.")
+
+
+for source_file in list(PROJECT.rglob("*.cs")) + list(PLUGIN.rglob("*.java")):
+    validate_balanced_delimiters(source_file)
+
 manifest_path = PROJECT / "Packages" / "manifest.json"
 try:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -115,6 +187,9 @@ required_app_markers = [
     "TryGetDisplayRefreshRate",
     "TryGetAppGPUTimeLastFrame",
     "TryGetDroppedFrameCount",
+    "private static string GetNetworkStatus()",
+    "_raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack, _settings.hapticsEnabled)",
+    "_raycaster.SetHapticsEnabled(_settings.hapticsEnabled)",
 ]
 for marker in required_app_markers:
     if marker not in app_bootstrap:
@@ -133,6 +208,8 @@ settings_model = (PROJECT / "Assets" / "App" / "Scripts" / "Persistence" / "AppS
 settings_store = (PROJECT / "Assets" / "App" / "Scripts" / "Persistence" / "SettingsStore.cs").read_text(encoding="utf-8")
 if "public bool hapticsEnabled = true;" not in settings_model or "loadedSchemaVersion < 2" not in settings_store:
     raise SystemExit("Haptic preference default or settings migration is missing.")
+if "schemaVersion = 2;" not in settings_model:
+    raise SystemExit("App settings schema version was not advanced.")
 
 media_player = (PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs").read_text(encoding="utf-8")
 if "compressed = true" not in media_player:
@@ -155,5 +232,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and haptics, URP, animated combined environment mesh, XR telemetry, local settings migration and media controls.")
+print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration and media controls.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
