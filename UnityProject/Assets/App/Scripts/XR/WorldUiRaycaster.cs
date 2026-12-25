@@ -21,15 +21,22 @@ namespace QuestApp.XR
         [SerializeField] private float rayLength = 6f;
 
         private Action _onBack;
+        private bool _hapticsEnabled = true;
         private RayState _left;
         private RayState _right;
 
-        public void Initialize(Transform origin, Material rayMaterial, Action onBack)
+        public void Initialize(Transform origin, Material rayMaterial, Action onBack, bool hapticsEnabled)
         {
             trackingOrigin = origin;
             _onBack = onBack;
+            _hapticsEnabled = hapticsEnabled;
             _left = CreateState(XRNode.LeftHand, "Left Controller Ray", rayMaterial);
             _right = CreateState(XRNode.RightHand, "Right Controller Ray", rayMaterial);
+        }
+
+        public void SetHapticsEnabled(bool enabled)
+        {
+            _hapticsEnabled = enabled;
         }
 
         public void SetRayMaterial(Material material)
@@ -120,9 +127,10 @@ namespace QuestApp.XR
             state.BackWasPressed = backPressed;
         }
 
-        private static void SendClickHaptic(InputDevice device)
+        private void SendClickHaptic(InputDevice device)
         {
-            if (!device.isValid || !device.TryGetHapticCapabilities(out HapticCapabilities capabilities))
+            if (!_hapticsEnabled || !device.isValid ||
+                !device.TryGetHapticCapabilities(out HapticCapabilities capabilities))
                 return;
 
             if (capabilities.supportsImpulse)
