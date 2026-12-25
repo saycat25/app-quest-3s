@@ -1,0 +1,440 @@
+using System;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
+using UnityEngine.XR;
+using QuestApp.Persistence;
+using QuestApp.UI;
+using QuestApp.XR;
+
+namespace QuestApp
+{
+    [DisallowMultipleComponent]
+    public sealed class AppBootstrap : MonoBehaviour
+    {
+        private enum Page
+        {
+            Home,
+            Modules,
+            Media,
+            Device,
+            Information,
+            Settings,
+            Integrations
+        }
+
+        private SettingsStore _settingsStore;
+        private AppSettings _settings;
+        private ThemePalette _theme;
+        private Transform _trackingOrigin;
+        private Transform _panelRoot;
+        private TextMesh _clockText;
+        private TextMesh _deviceSummaryText;
+        private Material _panelMaterial;
+        private Material _buttonMaterial;
+        private Material _buttonHoverMaterial;
+        private Material _rayMaterial;
+        private Page _currentPage;
+        private float _nextClockUpdate;
+        private WorldUiRaycaster _raycaster;
+
+        private void Awake()
+        {
+            Application.targetFrameRate = 72;
+            QualitySettings.vSyncCount = 0;
+
+            _settingsStore = new SettingsStore();
+            _settings = _settingsStore.Load();
+            _theme = ThemePalette.Get(_settings.themeIndex);
+
+            CreateMaterials();
+            CreateTrackingOrigin();
+            CreateEnvironment();
+            CreateRaycaster();
+            ShowPage(Page.Home);
+        }
+
+        private void Update()
+        {
+            if (_clockText != null && Time.unscaledTime >= _nextClockUpdate)
+            {
+                _clockText.text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.GetCultureInfo("pt-BR"));
+                _nextClockUpdate = Time.unscaledTime + 1f;
+            }
+
+            if (_deviceSummaryText != null && Time.unscaledTime >= _nextClockUpdate)
+                _deviceSummaryText.text = GetDeviceSummary();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                SaveSettings();
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveSettings();
+        }
+
+        private void OnDestroy()
+        {
+            SaveSettings();
+        }
+
+        private void CreateMaterials()
+        {
+            _panelMaterial = CreateMaterial(_theme.Panel, _theme.PanelEdge, 0.15f);
+            _buttonMaterial = CreateMaterial(_theme.Button, _theme.Accent, 0.18f);
+            _buttonHoverMaterial = CreateMaterial(_theme.ButtonHover, _theme.AccentSecondary, 0.6f);
+            _rayMaterial = CreateMaterial(_theme.Accent, _theme.Accent, 1.2f);
+        }
+
+        private static Material CreateMaterial(Color color, Color emission, float emissionStrength)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+
+            Material material = new Material(shader);
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", emission * emissionStrength);
+            }
+            return material;
+        }
+
+        private void CreateTrackingOrigin()
+        {
+            GameObject originObject = new GameObject("XR Tracking Origin");
+            _trackingOrigin = originObject.transform;
+
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.SetParent(_trackingOrigin, false);
+            cameraObject.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.nearClipPlane = 0.03f;
+            camera.farClipPlane = 80f;
+            camera.fieldOfView = OrthoSafeFieldOfView();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = _theme.Background;
+            camera.allowHDR = false;
+            camera.allowMSAA = true;
+
+            cameraObject.AddComponent<AudioListener>();
+
+            TrackedPoseDriver poseDriver = cameraObject.AddComponent<TrackedPoseDriver>();
+            poseDriver.positionInput = new InputActionProperty(
+                new InputAction("Head Position", InputActionType.PassThrough, "<XRHMD>/centerEyePosition", expectedControlType: "Vector3"));
+            poseDriver.rotationInput = new InputActionProperty(
+                new InputAction("Head Rotation", InputActionType.PassThrough, "<XRHMD>/centerEyeRotation", expectedControlType: "Quaternion"));
+            poseDriver.trackingType = TrackedPoseDriver.TrackingType.PositionAndRotation;
+            poseDriver.ignoreTrackingState = true;
+        }
+
+        private static float OrthoSafeFieldOfView()
+        {
+            return 70f;
+        }
+
+        private void CreateEnvironment()
+        {
+            RenderSettings.ambientLight = new Color(0.25f, 0.22f, 0.34f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = _theme.Background;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.012f;
+
+            GameObject lightObject = new GameObject("Environment Key Light");
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 0.75f;
+            light.color = new Color(0.78f, 0.74f, 1f);
+            lightObject.transform.rotation = Quaternion.Euler(48f, -28f, 0f);
+
+            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "Infinite Dark Floor";
+            floor.transform.position = new Vector3(0f, -0.035f, 0f);
+            floor.transform.localScale = new Vector3(30f, 1f, 30f);
+            floor.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.Background, _theme.Background, 0.02f);
+            Collider floorCollider = floor.GetComponent<Collider>();
+            if (floorCollider != null)
+                Destroy(floorCollider);
+
+            GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            platform.name = "Central Platform";
+            platform.transform.position = new Vector3(0f, -0.12f, 0f);
+            platform.transform.localScale = new Vector3(3.7f, 0.045f, 3.7f);
+            platform.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.Panel, _theme.Accent, 0.12f);
+            Collider platformCollider = platform.GetComponent<Collider>();
+            if (platformCollider != null)
+                Destroy(platformCollider);
+
+            UnityEngine.Random.InitState(31415);
+            for (int i = 0; i < 70; i++)
+            {
+                Vector3 position = new Vector3(
+                    UnityEngine.Random.Range(-12f, 12f),
+                    UnityEngine.Random.Range(1f, 8f),
+                    UnityEngine.Random.Range(3f, 22f));
+
+                GameObject star = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                star.name = "Ambient Light Point";
+                star.transform.position = position;
+                float size = UnityEngine.Random.Range(0.012f, 0.035f);
+                star.transform.localScale = Vector3.one * size;
+                star.GetComponent<Renderer>().sharedMaterial = CreateMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
+                Collider starCollider = star.GetComponent<Collider>();
+                if (starCollider != null)
+                    Destroy(starCollider);
+            }
+        }
+
+        private void CreateRaycaster()
+        {
+            GameObject raycasterObject = new GameObject("Controller UI Interaction");
+            raycasterObject.transform.SetParent(_trackingOrigin, false);
+            _raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
+            _raycaster.Initialize(_trackingOrigin, _rayMaterial);
+        }
+
+        private void ShowPage(Page page)
+        {
+            _currentPage = page;
+            _clockText = null;
+            _deviceSummaryText = null;
+
+            if (_panelRoot != null)
+                Destroy(_panelRoot.gameObject);
+
+            GameObject panelObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panelObject.name = "Application Interface";
+            _panelRoot = panelObject.transform;
+            _panelRoot.position = new Vector3(0f, 1.55f, 2.15f);
+            _panelRoot.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+            _panelRoot.localScale = new Vector3(2.2f * _settings.uiScale, 1.48f * _settings.uiScale, 0.075f);
+            panelObject.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
+
+            CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, -0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
+
+            switch (page)
+            {
+                case Page.Home: DrawHome(); break;
+                case Page.Modules: DrawModules(); break;
+                case Page.Media: DrawMedia(); break;
+                case Page.Device: DrawDevice(); break;
+                case Page.Information: DrawInformation(); break;
+                case Page.Settings: DrawSettings(); break;
+                case Page.Integrations: DrawIntegrations(); break;
+            }
+
+            CreateText("QUEST 3S  •  STANDALONE", new Vector3(0f, -0.64f, -0.06f), 36, 0.0012f, _theme.MutedText, TextAnchor.MiddleCenter, TextAlignment.Center);
+        }
+
+        private void DrawHome()
+        {
+            CreateText("CENTRAL DE FERRAMENTAS", new Vector3(0f, 0.36f, -0.06f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            _clockText = CreateText(DateTime.Now.ToString("HH:mm:ss"), new Vector3(0f, 0.08f, -0.06f), 86, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
+
+            CreateButton("MÓDULOS", new Vector3(-0.49f, -0.22f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Modules));
+            CreateButton("DISPOSITIVO", new Vector3(0.49f, -0.22f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
+            CreateButton("INFORMAÇÕES", new Vector3(-0.49f, -0.49f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Information));
+            CreateButton("CONFIGURAÇÕES", new Vector3(0.49f, -0.49f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Settings));
+        }
+
+        private void DrawModules()
+        {
+            CreateText("BIBLIOTECA DE MÓDULOS", new Vector3(0f, 0.34f, -0.06f), 48, 0.0013f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateButton("MÍDIA", new Vector3(-0.49f, 0.03f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Media));
+            CreateButton("DISPOSITIVO", new Vector3(0.49f, 0.03f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Device));
+            CreateButton("INFORMAÇÕES", new Vector3(-0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Information));
+            CreateButton("INTEGRAÇÕES", new Vector3(0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Integrations));
+            CreateButton("VOLTAR", new Vector3(0f, -0.53f, -0.095f), new Vector2(0.72f, 0.19f), () => ShowPage(Page.Home));
+        }
+
+        private void DrawMedia()
+        {
+            CreateText("MÍDIA", new Vector3(0f, 0.34f, -0.06f), 56, 0.0014f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText(
+                "Módulo preparado para receber a biblioteca de áudio.\n\nA reprodução de arquivos e serviços de música\nexige um seletor de mídia e integrações autorizadas.\n\nNenhum serviço externo está conectado neste build.",
+                new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("VOLTAR AOS MÓDULOS", new Vector3(0f, -0.5f, -0.095f), new Vector2(1.45f, 0.2f), () => ShowPage(Page.Modules));
+        }
+
+        private void DrawDevice()
+        {
+            CreateText("ESTADO DO DISPOSITIVO", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            _deviceSummaryText = CreateText(GetDeviceSummary(), new Vector3(-0.82f, 0.16f, -0.06f), 39, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("ATUALIZAR", new Vector3(-0.42f, -0.5f, -0.095f), new Vector2(0.72f, 0.2f), () =>
+            {
+                if (_deviceSummaryText != null)
+                    _deviceSummaryText.text = GetDeviceSummary();
+            });
+            CreateButton("VOLTAR", new Vector3(0.42f, -0.5f, -0.095f), new Vector2(0.72f, 0.2f), () => ShowPage(Page.Home));
+        }
+
+        private void DrawInformation()
+        {
+            CreateText("INFORMAÇÕES LOCAIS", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            string info = "DATA: " + DateTime.Now.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("pt-BR")) +
+                          "\nHORA: " + DateTime.Now.ToString("HH:mm:ss") +
+                          "\n\nFUSO: " + TimeZoneInfo.Local.DisplayName +
+                          "\n\nCLIMA: serviço online não configurado.\n\nOs dados locais funcionam sem internet.";
+            CreateText(info, new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("VOLTAR", new Vector3(0f, -0.5f, -0.095f), new Vector2(0.85f, 0.2f), () => ShowPage(Page.Home));
+        }
+
+        private void DrawSettings()
+        {
+            CreateText("PERSONALIZAÇÃO", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText("Tema atual: " + (_settings.themeIndex == 0 ? "VIOLETA" : "Ciano") +
+                       "\nEscala da interface: " + Mathf.RoundToInt(_settings.uiScale * 100f) + "%" +
+                       "\n\nAs preferências são salvas localmente no headset.",
+                       new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+
+            CreateButton("TROCAR TEMA", new Vector3(-0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            {
+                _settings.themeIndex = (_settings.themeIndex + 1) % 2;
+                SaveSettings();
+                _theme = ThemePalette.Get(_settings.themeIndex);
+                CreateMaterials();
+                ShowPage(Page.Settings);
+            });
+            CreateButton("AUMENTAR UI", new Vector3(0.49f, -0.25f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            {
+                _settings.uiScale = Mathf.Min(1.2f, _settings.uiScale + 0.05f);
+                SaveSettings();
+                ShowPage(Page.Settings);
+            });
+            CreateButton("DIMINUIR UI", new Vector3(-0.49f, -0.51f, -0.095f), new Vector2(0.9f, 0.22f), () =>
+            {
+                _settings.uiScale = Mathf.Max(0.85f, _settings.uiScale - 0.05f);
+                SaveSettings();
+                ShowPage(Page.Settings);
+            });
+            CreateButton("VOLTAR", new Vector3(0.49f, -0.51f, -0.095f), new Vector2(0.9f, 0.22f), () => ShowPage(Page.Home));
+        }
+
+        private void DrawIntegrations()
+        {
+            CreateText("INTEGRAÇÕES OPCIONAIS", new Vector3(0f, 0.34f, -0.06f), 46, 0.0012f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+            CreateText(
+                "O aplicativo funciona sem outros apps.\n\nConectores externos serão adicionados apenas\nquando houver API oficial e compatível com o Quest.\n\nNão há dependência de PC, SteamVR ou VRChat.",
+                new Vector3(-0.82f, 0.16f, -0.06f), 40, 0.0012f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            CreateButton("VOLTAR AOS MÓDULOS", new Vector3(0f, -0.5f, -0.095f), new Vector2(1.45f, 0.2f), () => ShowPage(Page.Modules));
+        }
+
+        private string GetDeviceSummary()
+        {
+            string battery = SystemInfo.batteryLevel < 0f
+                ? "Indisponível pela API Unity"
+                : Mathf.RoundToInt(SystemInfo.batteryLevel * 100f) + "%";
+
+            string model = string.IsNullOrWhiteSpace(SystemInfo.deviceModel) ? "Não informado" : SystemInfo.deviceModel;
+            string os = string.IsNullOrWhiteSpace(SystemInfo.operatingSystem) ? "Não informado" : SystemInfo.operatingSystem;
+
+            string leftBattery = GetControllerBattery(XRNode.LeftHand);
+            string rightBattery = GetControllerBattery(XRNode.RightHand);
+
+            return "DISPOSITIVO: " + model +
+                   "\nSISTEMA: " + os +
+                   "\nBATERIA DO HEADSET: " + battery +
+                   "\nCONTROLE ESQUERDO: " + leftBattery +
+                   "\nCONTROLE DIREITO: " + rightBattery +
+                   "\n\nOs valores dependem do que o Horizon OS\ne os dispositivos expõem às APIs públicas.";
+        }
+
+        private static string GetControllerBattery(XRNode node)
+        {
+            InputDevice device = InputDevices.GetDeviceAtXRNode(node);
+            if (!device.isValid)
+                return "Não conectado";
+
+            if (device.TryGetFeatureValue(CommonUsages.batteryLevel, out float level) && level >= 0f)
+                return Mathf.RoundToInt(level * 100f) + "%";
+
+            return "Não exposta";
+        }
+
+        private TextMesh CreateText(string value, Vector3 localPosition, int fontSize, float characterSize, Color color, TextAnchor anchor, TextAlignment alignment)
+        {
+            GameObject textObject = new GameObject("Text - " + value.Split('\n')[0]);
+            textObject.transform.SetParent(_panelRoot, false);
+            textObject.transform.localPosition = localPosition;
+            textObject.transform.localRotation = Quaternion.identity;
+
+            TextMesh text = textObject.AddComponent<TextMesh>();
+            text.text = value;
+            text.fontSize = fontSize;
+            text.characterSize = characterSize;
+            text.anchor = anchor;
+            text.alignment = alignment;
+            text.color = color;
+            text.richText = false;
+            text.lineSpacing = 1.15f;
+
+            MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
+            if (renderer != null)
+            {
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+
+            return text;
+        }
+
+        private void CreateButton(string label, Vector3 localPosition, Vector2 size, Action onPressed)
+        {
+            GameObject buttonObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            buttonObject.name = "Button - " + label;
+            buttonObject.transform.SetParent(_panelRoot, false);
+            buttonObject.transform.localPosition = localPosition;
+            buttonObject.transform.localScale = new Vector3(size.x, size.y, 0.055f);
+            buttonObject.GetComponent<Renderer>().sharedMaterial = _buttonMaterial;
+
+            WorldButton button = buttonObject.AddComponent<WorldButton>();
+            button.Initialize(_buttonMaterial, _buttonHoverMaterial, onPressed);
+
+            CreateButtonLabel(buttonObject.transform, label, size);
+        }
+
+        private void CreateButtonLabel(Transform parent, string value, Vector2 size)
+        {
+            GameObject labelObject = new GameObject("Label");
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.localPosition = new Vector3(0f, 0f, -0.56f);
+            labelObject.transform.localRotation = Quaternion.identity;
+            labelObject.transform.localScale = Vector3.one;
+
+            TextMesh text = labelObject.AddComponent<TextMesh>();
+            text.text = value;
+            text.fontSize = 64;
+            text.characterSize = 0.00125f;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = _theme.Text;
+            text.richText = false;
+
+            MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
+            if (renderer != null)
+            {
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        private void SaveSettings()
+        {
+            if (_settingsStore != null && _settings != null)
+                _settingsStore.Save(_settings);
+        }
+    }
+}
