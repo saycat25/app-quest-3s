@@ -87,11 +87,7 @@ namespace QuestApp.Editor
                 new EditorBuildSettingsScene(ScenePath, true)
             };
 
-            PlayerSettings.productName = "App Quest 3S";
-            PlayerSettings.companyName = "App Quest 3S";
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.saycat.appquest3s");
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            ConfigureAndroidPlayerSettings();
 
             AssetDatabase.SaveAssets();
             EditorUtility.DisplayDialog(
@@ -100,10 +96,22 @@ namespace QuestApp.Editor
                 "OK");
         }
 
+        private static void ConfigureAndroidPlayerSettings()
+        {
+            PlayerSettings.productName = "App Quest 3S";
+            PlayerSettings.companyName = "App Quest 3S";
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.saycat.appquest3s");
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        }
+
         [MenuItem("App Quest 3S/Build Android APK")]
         public static void BuildAndroidApk()
         {
             EnsureUrpConfigured();
+            ConfigureAndroidPlayerSettings();
 
             string[] scenes = System.Array.ConvertAll(
                 System.Array.FindAll(EditorBuildSettings.scenes, scene => scene.enabled),
