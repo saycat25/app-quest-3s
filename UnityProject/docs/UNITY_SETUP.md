@@ -4,73 +4,90 @@
 
 - Unity Editor 6.1 ou posterior.
 - Android Build Support, Android SDK & NDK Tools e OpenJDK instalados pelo Unity Hub.
+- Unity Package Manager autenticado.
 - Meta Quest 3S para teste final em hardware.
-- Pacotes Unity declarados em Packages/manifest.json.
 
-A Meta recomenda Unity OpenXR Plugin para projetos novos; o Oculus XR Plugin está depreciado.
+## Pacotes declarados
+
+O `Packages/manifest.json` já declara as versões de referência:
+
+- Unity OpenXR Plugin 1.15.1.
+- XR Plug-in Management 4.5.0.
+- Input System 1.14.2.
+- Universal Render Pipeline 17.1.0.
+- Meta XR All-in-One SDK 210.0.
+- Módulos de UnityWebRequest necessários ao carregamento de áudio.
+
+O manifesto também declara o registry scoped `https://npm.developer.oculus.com` para o escopo `com.meta.xr.sdk`. O pacote Meta é um asset sujeito aos termos de licença da Meta; o Package Manager pode solicitar autenticação ou aceitação de termos. Não contorne autenticação nem termos de licença: use o fluxo oficial de instalação pelo Unity/Asset Store quando solicitado.
 
 ## Abrir o projeto
 
 1. No Unity Hub, selecione Add > Add project from disk.
 2. Escolha a pasta UnityProject deste repositório.
 3. Abra com Unity 6.1 ou posterior.
-4. Aguarde o Package Manager resolver Input System, XR Plug-in Management e OpenXR.
+4. Aguarde o Package Manager resolver as dependências.
+5. Se o pacote Meta XR não resolver automaticamente, entre na conta Unity no Package Manager e siga o fluxo oficial da Meta para instalar o pacote All-in-One.
 
 ## Configuração XR obrigatória
 
 1. Abra Edit > Project Settings > XR Plug-in Management.
 2. Instale XR Plug-in Management caso o Unity solicite.
-3. Na aba Android, habilite OpenXR.
-4. Abra OpenXR > Android e selecione o perfil Meta Quest quando disponível.
-5. Revise as validações do XR Plug-in Management e corrija os itens obrigatórios.
-6. Em Player > Other Settings, selecione Input System Package (New) ou Both em Active Input Handling. Reinicie o Editor se solicitado.
-7. Em File > Build Profiles, selecione Meta Quest ou Android como alvo de build.
-8. Confirme arquitetura ARM64 e backend IL2CPP.
+3. Habilite OpenXR para Standalone e para Android/Meta Quest.
+4. Em OpenXR Feature Groups, habilite o grupo Meta XR para Standalone e Android.
+5. Abra Window > Meta > Tools > Project Setup Tool.
+6. Revise os itens obrigatórios e execute as correções recomendadas para as plataformas alvo.
+7. Em Player > Other Settings, selecione Input System Package (New) ou Both em Active Input Handling. Reinicie o Editor se solicitado.
+8. Em File > Build Profiles, habilite a plataforma Meta Quest. Se ela não estiver disponível no Editor instalado, use Android conforme a documentação da Meta.
+9. Confirme arquitetura ARM64 e backend IL2CPP.
 
-Os nomes e a localização de algumas opções podem variar entre versões do Unity e dos pacotes Meta. Use as ferramentas de configuração da Meta quando disponíveis e siga as validações mostradas para Android/Quest.
+Os nomes e a localização de algumas opções podem variar entre versões do Unity e dos pacotes Meta. Siga as validações que o Project Setup Tool apresentar.
 
-## Gerar a cena inicial
+## Configurar URP e gerar cena
 
-1. Com o projeto aberto, abra o menu App Quest 3S.
-2. Selecione Generate Starter Scene.
-3. O Editor cria Assets/App/Scenes/Main.unity e registra a cena em Build Settings.
-4. A cena instancia o ambiente 3D, a câmera XR, os raios dos controles e os painéis em tempo de execução.
+1. Abra o menu App Quest 3S.
+2. Selecione Configure URP for Quest para criar o renderer e o asset URP.
+3. Selecione Generate Starter Scene. Esse comando também garante que a configuração URP exista, cria Assets/App/Scenes/Main.unity e registra a cena em Build Settings.
+4. O comando configura o identificador de aplicação, Android ARM64 e IL2CPP.
+
+Os assets URP são gravados em Assets/App/Settings/Rendering. O pipeline inicial usa HDR desligado, MSAA 2x e sem sombras em tempo real; esses valores precisam de profiling no hardware real.
 
 ## Importação e reprodução de áudio local
 
-O módulo Mídia usa o seletor de documentos Android (ACTION_OPEN_DOCUMENT). A pessoa escolhe um arquivo de áudio e o aplicativo copia o conteúdo para a área privada do próprio app; não é solicitado acesso amplo ao armazenamento.
+O módulo Mídia usa o seletor de documentos Android (ACTION_OPEN_DOCUMENT). A pessoa escolhe um arquivo e o aplicativo copia o conteúdo para o armazenamento privado do app; não é solicitado acesso amplo ao armazenamento.
 
-Formatos aceitos na implementação atual: MP3, WAV e OGG, com limite de 100 MB por arquivo.
+Formatos aceitos na implementação atual: MP3, WAV e OGG, com limite de 100 MB por arquivo. A interface tem Play/Pause, faixa anterior/próxima e volume.
 
 O plugin Android fica em:
 `Assets/Plugins/Android/QuestMedia.androidlib/`
 
-O módulo Android usa a estrutura Gradle:
+Estrutura:
 - `src/main/AndroidManifest.xml`
 - `src/main/java/com/appquest3s/media/MediaPicker.java`
 - `src/main/java/com/appquest3s/media/MediaPickerActivity.java`
 
-Essa estrutura segue o formato de Android Library Plugin documentado pelo Unity. A importação e a reprodução ainda precisam ser compiladas e testadas no Quest 3S.
+O plugin usa o formato Android Library documentado pelo Unity. A importação e a reprodução ainda precisam ser compiladas e testadas no Quest 3S.
 
 ## Gerar APK
 
-1. Confira as configurações XR e Android.
-2. No menu App Quest 3S, selecione Build Android APK.
-3. O arquivo será escrito em Builds/AppQuest3S.apk quando Android Build Support e OpenXR estiverem corretamente configurados.
+1. Confira as configurações XR, as validações Meta e a plataforma Android/Meta Quest.
+2. Gere a cena inicial no menu App Quest 3S, caso ainda não exista.
+3. Selecione App Quest 3S > Build Android APK.
+4. O arquivo será escrito em Builds/AppQuest3S.apk quando Android Build Support e OpenXR estiverem configurados corretamente.
 
 ## Limites conhecidos
 
-- O shell imersivo e a lógica de navegação ainda precisam de compilação e teste real no Quest 3S.
+- O código do shell imersivo e dos módulos ainda precisa de compilação e teste real no Quest 3S.
 - A leitura de bateria usa apenas valores que Unity/OpenXR/Android expõem. Pode aparecer como indisponível.
-- O módulo Mídia implementa importação e playback locais, mas a compatibilidade de cada arquivo depende dos codecs suportados pelo runtime.
-- Spotify, letras sincronizadas, clima, hand tracking e rastreamento corporal avançado ainda não foram implementados.
-- Não há promessa de sobreposição do app por cima de outro aplicativo imersivo.
-- A cena e o APK devem ser validados no hardware antes de declarar o projeto pronto para distribuição.
+- Playback depende dos codecs suportados pelo runtime Android.
+- Streaming, letras sincronizadas, clima, hand tracking e tracking corporal avançado ainda não estão implementados.
+- Não há promessa de sobreposição por cima de outro aplicativo imersivo.
+- O APK deve ser validado em hardware antes de declarar o projeto pronto para distribuição.
 
 ## Referências oficiais
 
 - Meta: Project Setup — https://developers.meta.com/vr/documentation/unity/unity-project-setup/
+- Meta: XR Plugin Management — https://developers.meta.com/vr/documentation/unity/unity-xr-plugin/
 - Meta: Manual Project Setup — https://developers.meta.com/vr/documentation/unity/unity-tutorial-hello-world-manual-steps/
-- Meta: Unity and OpenXR Compatibility — https://developers.meta.com/vr/documentation/unity/unity-and-openxr-compatibility/
-- Unity: Android Library Plugins — https://docs.unity3d.com/Manual/AndroidAARPlugins.html
+- Meta XR All-in-One SDK — https://developers.meta.com/vr/downloads/package/meta-xr-sdk-all-in-one-upm/
+- Unity: Android Library Plugins — https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/android/developing/plugins-for/plugin-types/aarplugins/library-plugin-create
 - Unity: Tracked Pose Driver — https://docs.unity.cn/Packages/com.unity.inputsystem@1.14/api/UnityEngine.InputSystem.XR.TrackedPoseDriver.html
