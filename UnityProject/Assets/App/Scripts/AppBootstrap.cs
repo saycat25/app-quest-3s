@@ -45,6 +45,7 @@ namespace QuestApp
         private TextMesh _clockText;
         private TextMesh _deviceSummaryText;
         private TextMesh _mediaStatusText;
+        private TextMesh _informationText;
         private LocalMediaPlayer _mediaPlayer;
         private WorldUiRaycaster _raycaster;
         private Page _currentPage;
@@ -55,6 +56,7 @@ namespace QuestApp
         private float _nextClockUpdate;
         private float _nextDeviceUpdate;
         private float _nextMediaUpdate;
+        private float _nextInformationUpdate;
         private float _smoothedFramesPerSecond = 72f;
         private int _droppedFramesTotal;
         private string _displayRefreshRate = "Indisponível";
@@ -118,6 +120,12 @@ namespace QuestApp
             {
                 _mediaStatusText.text = _mediaPlayer.StatusText;
                 _nextMediaUpdate = Time.unscaledTime + 0.5f;
+            }
+
+            if (_currentPage == Page.Information && _informationText != null && Time.unscaledTime >= _nextInformationUpdate)
+            {
+                _informationText.text = GetInformationSummary();
+                _nextInformationUpdate = Time.unscaledTime + 1f;
             }
         }
 
@@ -667,6 +675,7 @@ namespace QuestApp
             _clockText = null;
             _deviceSummaryText = null;
             _mediaStatusText = null;
+            _informationText = null;
 
             if (_panelRoot != null)
                 Destroy(_panelRoot.gameObject);
@@ -821,12 +830,36 @@ namespace QuestApp
         private void DrawInformation()
         {
             CreateText("INFORMAÇÕES LOCAIS", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            string info = "DATA: " + DateTime.Now.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("pt-BR")) +
-                          "\nHORA: " + DateTime.Now.ToString("HH:mm:ss") +
-                          "\n\nFUSO: " + TimeZoneInfo.Local.DisplayName +
-                          "\n\nCLIMA: serviço online não configurado.\n\nOs dados locais funcionam sem internet.";
-            CreateText(info, new Vector3(-0.82f, 0.16f, 0.055f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+            _informationText = CreateText(
+                GetInformationSummary(),
+                new Vector3(-0.82f, 0.16f, 0.055f),
+                38,
+                0.00115f,
+                _theme.Text,
+                TextAnchor.UpperLeft,
+                TextAlignment.Left);
+
             CreateButton("VOLTAR", new Vector3(0f, -0.5f, 0.055f), new Vector2(0.85f, 0.2f), () => ShowPage(Page.Home));
+        }
+
+        private string GetInformationSummary()
+        {
+            DateTime now = DateTime.Now;
+            TimeSpan offset = TimeZoneInfo.Local.GetUtcOffset(now);
+            string sign = offset < TimeSpan.Zero ? "-" : "+";
+            string timeZone = "UTC" + sign + offset.Duration().ToString(@"hh\\:mm");
+
+            string network = Application.internetReachability == NetworkReachability.NotReachable
+                ? "Sem conexão de rede"
+                : "Rede local disponível";
+
+            return "DATA: " + now.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("pt-BR")) +
+                   "\\nHORA LOCAL: " + now.ToString("HH:mm:ss") +
+                   "\\nFUSO: " + timeZone +
+                   "\\nDIA: " + now.ToString("dddd", CultureInfo.GetCultureInfo("pt-BR")) +
+                   "\\n\\nREDE: " + network +
+                   "\\nCLIMA: serviço online não configurado." +
+                   "\\n\\nData e hora vêm do sistema do headset.";
         }
 
         private void DrawSettings()
