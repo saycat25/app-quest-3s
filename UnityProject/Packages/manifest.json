@@ -5,7 +5,8 @@
     "com.unity.xr.openxr": "1.15.1",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0",
-    "com.meta.xr.sdk.all": "210.0"
+    "com.meta.xr.sdk.all": "210.0",
+    "com.unity.render-pipelines.universal": "17.1.0"
   },
   "scopedRegistries": [
     {
