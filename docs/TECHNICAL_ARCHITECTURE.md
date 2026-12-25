@@ -1,110 +1,67 @@
 # Arquitetura técnica
 
-## 1. Plataforma
+## Plataforma
 
 - Alvo inicial: Meta Quest 3S.
 - Runtime: Meta Horizon OS.
-- Engine: Unity 6.1+.
-- XR provider: Unity OpenXR Plugin.
-- Meta XR SDK: adicionar apenas os pacotes necessários para recursos específicos do dispositivo.
-- Build: Android ARM64.
+- Engine: Unity 6.1 ou posterior.
+- XR provider: Unity OpenXR Plugin 1.15.1.
+- Input System: 1.14.2.
+- XR Plug-in Management: 4.5.0.
+- Build: Android ARM64 / IL2CPP.
 
-A documentação atual da Meta recomenda o Unity OpenXR Plugin para novos projetos e indica Unity 6 ou posterior. O Oculus XR Plugin é legado/depreciado; não será a base de um projeto novo.
+A Meta recomenda Unity OpenXR Plugin para novos projetos e identifica o Oculus XR Plugin como depreciado. O runtime OpenXR deve ser habilitado no perfil Android/Meta Quest do Editor.
 
-## 2. Camadas
+## Camadas
 
 ### Presentation
-Responsável pelo espaço virtual, cenas, painéis, animações, feedback visual e navegação. Não deve conter regras de negócio ou chamadas diretas a serviços externos.
+Cena imersiva, iluminação, painéis espaciais, textos e feedback visual. O shell é criado proceduralmente por AppBootstrap para que a primeira cena tenha dependências mínimas.
 
 ### Interaction
-Abstrai entrada por controles e mãos. A lógica da interface deve receber ações normalizadas, por exemplo Select, Back, Open, Close e Scroll, sem depender diretamente de um modelo específico de controle.
+WorldUiRaycaster lê posição, rotação e gatilho dos controles XR e executa seleção por Physics.Raycast. WorldButton encapsula hover e ação.
 
 ### Application Core
-Gerencia ciclo de vida dos módulos, navegação, eventos internos, preferências e estado da aplicação.
+AppBootstrap coordena ciclo de vida, navegação, tema e criação da interface. O catálogo AppModuleCatalog mantém a lista de módulos separada da apresentação.
 
 ### Feature Modules
-Cada ferramenta é um módulo isolado. Um módulo declara seus requisitos, estado e serviços necessários. Módulos opcionais não podem impedir o início do aplicativo quando indisponíveis.
+Cada funcionalidade tem entrada própria no catálogo e pode evoluir sem alterar a arquitetura de navegação. Neste estágio, Mídia e Integrações são telas de estado, não implementações completas.
 
 ### Platform Adapters
-Camada que encapsula APIs Android/Horizon OS, OpenXR e recursos Meta. Retorna estados explícitos, incluindo Unsupported, PermissionDenied e Unavailable, em vez de inventar dados.
+A pose do HMD usa Input System TrackedPoseDriver. O estado do dispositivo consulta apenas SystemInfo e Unity XR Input Devices; todo valor não fornecido pela API é apresentado como indisponível.
 
 ### Data
-Configurações e dados pequenos podem começar em JSON local. SQLite poderá ser adotado quando houver necessidade real de consultas relacionais, histórico ou coleções maiores.
+SettingsStore salva AppSettings em JSON em Application.persistentDataPath. O modelo normaliza valores antes de carregar ou gravar.
 
 ### Integrations
-Serviços de terceiros ficam atrás de interfaces próprias. Tokens não serão embutidos no repositório. Cada integração deverá documentar autenticação, permissões, disponibilidade no Quest e dependência de internet.
+Integrações externas ficam opcionais e isoladas. Não há chaves, tokens ou credenciais no repositório.
 
-## 3. Estrutura de diretórios proposta
+## Estrutura principal
 
 UnityProject/
-  Assets/
-    App/
-      Art/
-      Audio/
-      Materials/
-      Prefabs/
-      Scenes/
-      Scripts/
-        Application/
-        Core/
-        Interaction/
-        Modules/
-        Platform/
-        UI/
-      Settings/
-    Tests/
-      EditMode/
-      PlayMode/
-  Packages/
-  ProjectSettings/
-docs/
+  Assets/App/Scripts/
+    Persistence/
+    UI/
+    XR/
+    Modules/
+    AppBootstrap.cs
+  Assets/App/Editor/
+  Packages/manifest.json
+  ProjectSettings/ProjectVersion.txt
+  docs/UNITY_SETUP.md
 
-## 4. Módulos iniciais
+## Limites do Quest
 
-- Home: espaço de entrada e navegação.
-- Settings: preferências, acessibilidade e perfis.
-- Media: reprodução de mídia local e avaliação de integrações oficiais.
-- Device: informações do headset expostas por APIs públicas.
-- Information: relógio e informações online opcionais.
-- Integrations: conectores opcionais de rede e serviços externos.
+O fato de Horizon OS ser baseado em Android não concede acesso irrestrito a hardware, métricas privadas ou estado de outros aplicativos. Antes de implementar qualquer sensor, execução em segundo plano, leitura de bateria, telemetria ou comunicação inter-app, verificar API pública, permissões, política da Meta e comportamento real no Quest 3S.
 
-Cada módulo deve poder ser desativado sem quebrar a inicialização do app.
+O aplicativo é uma experiência imersiva independente. Não há promessa de que ele rode por cima do VRChat ou de outro aplicativo imersivo.
 
-## 5. Dados e privacidade
+## Desempenho
 
-- Preferências locais por padrão.
-- Separar configurações de cache e dados de usuário.
-- Validar dados carregados antes de aplicá-los.
-- Tratar indisponibilidade de rede como estado normal.
-- Nunca guardar tokens, senhas ou chaves privadas em arquivos versionados.
-- Solicitar somente permissões necessárias para uma função claramente identificada.
+- Preferir geometria simples, materiais econômicos e iluminação limitada.
+- Evitar pós-processamento caro, transparências excessivas e alocações por frame.
+- Medir CPU, GPU, memória, temperatura e estabilidade no Quest real.
+- Manter módulos opcionais isolados para que falhas de rede não impeçam a inicialização.
 
-## 6. Limites importantes do Quest
+## Testabilidade
 
-O fato de o Horizon OS ser baseado em Android não significa que um app comum tenha acesso irrestrito ao hardware ou ao estado de outros aplicativos.
-
-Antes de implementar qualquer leitura de bateria, métricas de sistema, sensores, estado de outros apps, execução em segundo plano ou comunicação inter-app, verificar:
-1. existência de API pública;
-2. permissões disponíveis para apps de terceiros;
-3. política e requisitos de distribuição da Meta;
-4. comportamento real no Quest 3S.
-
-O aplicativo é uma experiência imersiva independente. Não será prometido que ele rode por cima do VRChat ou de outro app imersivo. Multitarefa e janelas espaciais são capacidades do sistema e devem ser tratadas separadamente da execução do app em modo imersivo.
-
-## 7. Desempenho e qualidade
-
-- Começar com URP e conteúdo visual otimizado para mobile XR.
-- Evitar pós-processamento caro, transparências excessivas e muitos elementos móveis simultâneos.
-- Usar pooling para elementos repetidos.
-- Reduzir alocações por frame.
-- Medir CPU, GPU, memória e temperatura no hardware real.
-- Incluir estados de carregamento, erro, permissão negada e recurso não suportado.
-- Usar cenas e módulos pequenos para facilitar testes.
-
-## 8. Testabilidade
-
-- Serviços de plataforma acessados por interfaces.
-- Regras do núcleo testáveis sem headset.
-- Testes EditMode para lógica e persistência.
-- Testes PlayMode para navegação e ciclo de vida.
-- Validação manual no Quest 3S antes de marcar recursos como validados.
+O workflow do GitHub valida arquivos e JSON. Isso não compila scripts Unity. Testes EditMode/PlayMode, build Android e validação manual no Quest 3S ainda são etapas necessárias.
