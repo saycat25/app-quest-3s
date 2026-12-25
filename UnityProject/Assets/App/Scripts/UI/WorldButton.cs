@@ -13,6 +13,8 @@ namespace QuestApp.UI
         private Material _hover;
         private System.Action _onPressed;
 
+        public bool IsHovered => _hoveringPointers.Count > 0;
+
         public void Initialize(Material normal, Material hover, System.Action onPressed)
         {
             _normal = normal;
