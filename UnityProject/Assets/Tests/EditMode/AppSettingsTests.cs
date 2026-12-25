@@ -49,6 +49,19 @@ namespace QuestApp.Tests
         }
 
         [Test]
+        public void Normalize_ClampsUiScaleToMinimum()
+        {
+            var settings = new AppSettings
+            {
+                uiScale = 0.1f
+            };
+
+            settings.Normalize();
+
+            Assert.That(settings.uiScale, Is.EqualTo(0.85f).Within(0.0001f));
+        }
+
+        [Test]
         public void SaveAndLoad_PreservesUserPreferences()
         {
             var settings = new AppSettings
