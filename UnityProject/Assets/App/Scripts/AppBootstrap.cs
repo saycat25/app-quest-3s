@@ -16,6 +16,8 @@ namespace QuestApp
     [DisallowMultipleComponent]
     public sealed class AppBootstrap : MonoBehaviour
     {
+        public static AppBootstrap Instance { get; private set; }
+
         private enum Page
         {
             Home,
@@ -47,6 +49,13 @@ namespace QuestApp
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
             Application.targetFrameRate = 72;
             QualitySettings.vSyncCount = 0;
 
@@ -76,7 +85,7 @@ namespace QuestApp
                 _nextDeviceUpdate = Time.unscaledTime + 3f;
             }
 
-            if (_mediaStatusText != null && _mediaPlayer != null && Time.unscaledTime >= _nextMediaUpdate)
+            if (_currentPage == Page.Media && _mediaStatusText != null && _mediaPlayer != null && Time.unscaledTime >= _nextMediaUpdate)
             {
                 _mediaStatusText.text = _mediaPlayer.StatusText;
                 _nextMediaUpdate = Time.unscaledTime + 0.5f;
@@ -97,6 +106,8 @@ namespace QuestApp
         private void OnDestroy()
         {
             SaveSettings();
+            if (Instance == this)
+                Instance = null;
         }
 
         private void CreateMaterials()
