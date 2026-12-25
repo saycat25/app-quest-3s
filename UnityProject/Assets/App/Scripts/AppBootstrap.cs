@@ -48,6 +48,8 @@ namespace QuestApp
         private float _nextClockUpdate;
         private float _nextDeviceUpdate;
         private float _nextMediaUpdate;
+        private readonly List<Material> _environmentMaterials = new List<Material>();
+        private readonly List<Mesh> _environmentMeshes = new List<Mesh>();
 
         private void Awake()
         {
@@ -115,6 +117,17 @@ namespace QuestApp
             ReleaseMaterial(_buttonHoverMaterial);
             ReleaseMaterial(_rayMaterial);
 
+            for (int i = 0; i < _environmentMaterials.Count; i++)
+                ReleaseMaterial(_environmentMaterials[i]);
+            _environmentMaterials.Clear();
+
+            for (int i = 0; i < _environmentMeshes.Count; i++)
+            {
+                if (_environmentMeshes[i] != null)
+                    Destroy(_environmentMeshes[i]);
+            }
+            _environmentMeshes.Clear();
+
             if (Instance == this)
                 Instance = null;
         }
@@ -139,6 +152,13 @@ namespace QuestApp
         {
             if (material != null)
                 Destroy(material);
+        }
+
+        private Material CreateEnvironmentMaterial(Color color, Color emission, float emissionStrength)
+        {
+            Material material = CreateMaterial(color, emission, emissionStrength);
+            _environmentMaterials.Add(material);
+            return material;
         }
 
         private static Material CreateMaterial(Color color, Color emission, float emissionStrength)
@@ -226,9 +246,9 @@ namespace QuestApp
 
         private void CreateEnvironment()
         {
-            Material floorMaterial = CreateMaterial(_theme.Background, _theme.Background, 0.02f);
-            Material platformMaterial = CreateMaterial(_theme.Panel, _theme.Accent, 0.12f);
-            Material starMaterial = CreateMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
+            Material floorMaterial = CreateEnvironmentMaterial(_theme.Background, _theme.Background, 0.02f);
+            Material platformMaterial = CreateEnvironmentMaterial(_theme.Panel, _theme.Accent, 0.12f);
+            Material starMaterial = CreateEnvironmentMaterial(_theme.AccentSecondary, _theme.AccentSecondary, 1.8f);
 
             RenderSettings.ambientLight = new Color(0.25f, 0.22f, 0.34f);
             RenderSettings.fog = true;
@@ -351,10 +371,12 @@ namespace QuestApp
             torus.transform.rotation = rotation;
 
             MeshFilter filter = torus.AddComponent<MeshFilter>();
-            filter.sharedMesh = BuildTorusMesh(radius, tubeRadius, 72, 10);
+            Mesh torusMesh = BuildTorusMesh(radius, tubeRadius, 72, 10);
+            filter.sharedMesh = torusMesh;
+            _environmentMeshes.Add(torusMesh);
 
             MeshRenderer renderer = torus.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = CreateMaterial(color, color, 1.1f);
+            renderer.sharedMaterial = CreateEnvironmentMaterial(color, color, 1.1f);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
@@ -404,11 +426,11 @@ namespace QuestApp
                     int d = i * ringSize + j + 1;
 
                     triangles[triangleIndex++] = a;
-                    triangles[triangleIndex++] = b;
                     triangles[triangleIndex++] = d;
                     triangles[triangleIndex++] = b;
+                    triangles[triangleIndex++] = b;
+                    triangles[triangleIndex++] = d;
                     triangles[triangleIndex++] = c;
-                    triangles[triangleIndex++] = d;
                 }
             }
 
