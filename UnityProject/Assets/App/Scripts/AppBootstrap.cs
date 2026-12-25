@@ -56,6 +56,8 @@ namespace QuestApp
         private float _nextMediaUpdate;
         private float _smoothedFramesPerSecond = 72f;
         private int _droppedFramesTotal;
+        private string _displayRefreshRate = "Indisponível";
+        private string _appGpuTime = "Indisponível";
         private readonly List<XRDisplaySubsystem> _displaySubsystems = new List<XRDisplaySubsystem>();
         private readonly List<Material> _environmentMaterials = new List<Material>();
         private readonly List<Mesh> _environmentMeshes = new List<Mesh>();
@@ -96,6 +98,8 @@ namespace QuestApp
                     instantaneousFps,
                     Mathf.Clamp01(Time.unscaledDeltaTime * 2f));
             }
+
+            UpdateXrTelemetry();
 
             if (_clockText != null && Time.unscaledTime >= _nextClockUpdate)
             {
@@ -858,34 +862,44 @@ namespace QuestApp
                    "\n\nMétricas dependem das APIs que o runtime expõe.";
         }
 
-        private string GetDisplayTelemetry()
+        private void UpdateXrTelemetry()
         {
             _displaySubsystems.Clear();
             SubsystemManager.GetInstances(_displaySubsystems);
 
+            bool foundRunningDisplay = false;
             for (int i = 0; i < _displaySubsystems.Count; i++)
             {
                 XRDisplaySubsystem display = _displaySubsystems[i];
                 if (display == null || !display.running)
                     continue;
 
-                string refreshRate = display.TryGetDisplayRefreshRate(out float rate)
-                    ? rate.ToString("0") + " Hz"
-                    : "Indisponível";
+                foundRunningDisplay = true;
 
-                string gpuTime = display.TryGetAppGPUTimeLastFrame(out float seconds)
-                    ? (seconds * 1000f).ToString("0.0") + " ms"
-                    : "Indisponível";
+                if (display.TryGetDisplayRefreshRate(out float rate))
+                    _displayRefreshRate = rate.ToString("0") + " Hz";
+
+                if (display.TryGetAppGPUTimeLastFrame(out float seconds))
+                    _appGpuTime = (seconds * 1000f).ToString("0.0") + " ms";
 
                 if (display.TryGetDroppedFrameCount(out int droppedFrames))
                     _droppedFramesTotal += Mathf.Max(0, droppedFrames);
 
-                return "TAXA DE ATUALIZAÇÃO: " + refreshRate +
-                       "\nTEMPO DE GPU: " + gpuTime +
-                       "\nFRAMES PERDIDOS REPORTADOS: " + _droppedFramesTotal;
+                break;
             }
 
-            return "TAXA DE ATUALIZAÇÃO: Indisponível\nTEMPO DE GPU: Indisponível\nFRAMES PERDIDOS REPORTADOS: Indisponível";
+            if (!foundRunningDisplay)
+            {
+                _displayRefreshRate = "Indisponível";
+                _appGpuTime = "Indisponível";
+            }
+        }
+
+        private string GetDisplayTelemetry()
+        {
+            return "TAXA DE ATUALIZAÇÃO: " + _displayRefreshRate +
+                   "\nTEMPO DE GPU: " + _appGpuTime +
+                   "\nFRAMES PERDIDOS REPORTADOS: " + _droppedFramesTotal;
         }
 
         private static string GetControllerBattery(XRNode node)
