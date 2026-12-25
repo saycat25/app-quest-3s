@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Static structure checks for the App Quest 3S repository.
+"""Static structure checks for App Quest 3S.
 
-This does not compile Unity C# code or validate a Quest runtime build.
+This validator checks files and configuration only. It does not compile Unity C#
+or prove that the app runs on a Quest headset.
 """
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "UnityProject"
+PLUGIN = PROJECT / "Assets" / "Plugins" / "Android" / "QuestMedia.androidlib"
 
 required_files = [
     PROJECT / "Packages" / "manifest.json",
@@ -19,8 +22,14 @@ required_files = [
     PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "Modules" / "AppModuleCatalog.cs",
+    PROJECT / "Assets" / "App" / "Scripts" / "Media" / "LocalMediaPlayer.cs",
+    PROJECT / "Assets" / "App" / "Scripts" / "Media" / "MediaFilePicker.cs",
+    PROJECT / "Assets" / "App" / "Scripts" / "Media" / "MediaImportReceiver.cs",
     PROJECT / "Assets" / "App" / "Editor" / "StarterSceneBuilder.cs",
     PROJECT / "docs" / "UNITY_SETUP.md",
+    PLUGIN / "src" / "main" / "AndroidManifest.xml",
+    PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPicker.java",
+    PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in required_files if not path.is_file()]
@@ -34,13 +43,44 @@ except json.JSONDecodeError as exc:
     raise SystemExit(f"Invalid Unity package manifest: {exc}") from exc
 
 dependencies = manifest.get("dependencies", {})
-for package in ("com.unity.inputsystem", "com.unity.xr.management", "com.unity.xr.openxr"):
-    if package not in dependencies:
-        raise SystemExit(f"Missing required Unity dependency: {package}")
+expected_dependencies = {
+    "com.unity.inputsystem",
+    "com.unity.xr.management",
+    "com.unity.xr.openxr",
+    "com.unity.modules.unitywebrequest",
+    "com.unity.modules.unitywebrequestaudio",
+}
+missing_dependencies = sorted(expected_dependencies.difference(dependencies))
+if missing_dependencies:
+    raise SystemExit("Missing Unity dependencies: " + ", ".join(missing_dependencies))
 
 version_text = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text(encoding="utf-8")
 if "m_EditorVersion:" not in version_text:
     raise SystemExit("ProjectVersion.txt does not declare an Editor version.")
 
+android_manifest = PLUGIN / "src" / "main" / "AndroidManifest.xml"
+try:
+    ET.parse(android_manifest)
+except ET.ParseError as exc:
+    raise SystemExit(f"Invalid Android plugin manifest: {exc}") from exc
+
+app_bootstrap = (PROJECT / "Assets" / "App" / "Scripts" / "AppBootstrap.cs").read_text(encoding="utf-8")
+required_app_markers = [
+    "TrackedPoseDriver.TrackingType.RotationAndPosition",
+    "UpdateType.UpdateAndBeforeRender",
+    "HandleControllerBack",
+    "InitializeMediaModule",
+    "MediaFilePicker.OpenAudioPicker",
+]
+for marker in required_app_markers:
+    if marker not in app_bootstrap:
+        raise SystemExit(f"AppBootstrap is missing expected integration: {marker}")
+
+media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
+for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 1024L"):
+    if marker not in media_java:
+        raise SystemExit(f"Android media import is missing expected protection: {marker}")
+
 print("Static project validation passed.")
-print("Note: C# compilation, OpenXR configuration, APK creation and Quest 3S runtime tests remain separate checks.")
+print("Validated: required files, Unity package JSON, Android manifest XML, XR/media integration markers.")
+print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
