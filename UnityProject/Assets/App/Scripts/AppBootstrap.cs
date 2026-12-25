@@ -617,7 +617,7 @@ namespace QuestApp
             GameObject raycasterObject = new GameObject("Controller UI Interaction");
             raycasterObject.transform.SetParent(_trackingOrigin, false);
             _raycaster = raycasterObject.AddComponent<WorldUiRaycaster>();
-            _raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack);
+            _raycaster.Initialize(_trackingOrigin, _rayMaterial, HandleControllerBack, _settings.hapticsEnabled);
         }
 
         private void HandleControllerBack()
@@ -865,12 +865,13 @@ namespace QuestApp
         private void DrawSettings()
         {
             CreateText("PERSONALIZAÇÃO", new Vector3(0f, 0.34f, 0.055f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            CreateText("Tema atual: " + (_settings.themeIndex == 0 ? "VIOLETA" : "Ciano") +
+            CreateText("Tema atual: " + (_settings.themeIndex == 0 ? "VIOLETA" : "CIANO") +
                        "\nEscala da interface: " + Mathf.RoundToInt(_settings.uiScale * 100f) + "%" +
+                       "\nResposta háptica: " + (_settings.hapticsEnabled ? "ATIVADA" : "DESATIVADA") +
                        "\n\nAs preferências são salvas localmente no headset.",
-                       new Vector3(-0.82f, 0.16f, 0.055f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+                       new Vector3(-0.82f, 0.16f, 0.055f), 38, 0.00115f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
 
-            CreateButton("TROCAR TEMA", new Vector3(-0.49f, -0.25f, 0.055f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("TEMA", new Vector3(-0.65f, -0.25f, 0.055f), new Vector2(0.7f, 0.22f), () =>
             {
                 _settings.themeIndex = (_settings.themeIndex + 1) % 2;
                 SaveSettings();
@@ -879,13 +880,22 @@ namespace QuestApp
                 RebuildEnvironment();
                 ShowPage(Page.Settings);
             });
-            CreateButton("AUMENTAR UI", new Vector3(0.49f, -0.25f, 0.055f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("UI +", new Vector3(0f, -0.25f, 0.055f), new Vector2(0.55f, 0.22f), () =>
             {
                 _settings.uiScale = Mathf.Min(1.2f, _settings.uiScale + 0.05f);
                 SaveSettings();
                 ShowPage(Page.Settings);
             });
-            CreateButton("DIMINUIR UI", new Vector3(-0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () =>
+            CreateButton("HAPTIC: " + (_settings.hapticsEnabled ? "ON" : "OFF"),
+                new Vector3(0.7f, -0.25f, 0.055f), new Vector2(0.75f, 0.22f), () =>
+            {
+                _settings.hapticsEnabled = !_settings.hapticsEnabled;
+                SaveSettings();
+                if (_raycaster != null)
+                    _raycaster.SetHapticsEnabled(_settings.hapticsEnabled);
+                ShowPage(Page.Settings);
+            });
+            CreateButton("UI -", new Vector3(-0.49f, -0.51f, 0.055f), new Vector2(0.9f, 0.22f), () =>
             {
                 _settings.uiScale = Mathf.Max(0.85f, _settings.uiScale - 0.05f);
                 SaveSettings();
