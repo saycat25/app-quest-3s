@@ -222,6 +222,15 @@ for marker in ("PlayPrevious", "AdjustVolume", "public void Stop()"):
 
 if 'CreateButton("PARAR"' not in app_bootstrap:
     raise SystemExit("The immersive media interface is missing the stop button.")
+for marker in ("private void DrawMediaLibrary()", "case Page.MediaLibrary: DrawMediaLibrary(); break;",
+               'CreateButton("ABRIR BIBLIOTECA"', "_mediaPlayer.SelectTrack(trackIndex)",
+               "private static string ShortenTrackName"):
+    if marker not in app_bootstrap:
+        raise SystemExit(f"In-headset media library is missing: {marker}")
+for marker in ("public int TrackCount => _tracks.Length;", "public int SelectedTrackIndex => _selectedIndex;",
+               "public string GetTrackName(int index)", "public void SelectTrack(int index)"):
+    if marker not in media_player:
+        raise SystemExit(f"Local track library API is missing: {marker}")
 
 media_java = (PLUGIN / "src" / "main" / "java" / "com" / "appquest3s" / "media" / "MediaPickerActivity.java").read_text(encoding="utf-8")
 if "import com.unity3d.player.UnityPlayer;" in media_java:
@@ -232,5 +241,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration and media controls.")
+print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration, audio playback and paginated in-headset media library.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
