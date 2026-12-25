@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Globalization;
 using System.Collections.Generic;
 using UnityEngine;
@@ -66,6 +67,7 @@ namespace QuestApp
 
             CreateMaterials();
             CreateTrackingOrigin();
+            StartCoroutine(ConfigureFloorTrackingOrigin());
             CreateEnvironment();
             CreateRaycaster();
             InitializeMediaModule();
@@ -165,7 +167,7 @@ namespace QuestApp
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
             cameraObject.transform.SetParent(_trackingOrigin, false);
-            cameraObject.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            cameraObject.transform.localPosition = Vector3.zero;
 
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.nearClipPlane = 0.03f;
@@ -191,6 +193,34 @@ namespace QuestApp
         private static float OrthoSafeFieldOfView()
         {
             return 70f;
+        }
+
+        private IEnumerator ConfigureFloorTrackingOrigin()
+        {
+            var inputSubsystems = new List<XRInputSubsystem>();
+
+            for (int attempt = 0; attempt < 80; attempt++)
+            {
+                inputSubsystems.Clear();
+                SubsystemManager.GetInstances(inputSubsystems);
+
+                for (int i = 0; i < inputSubsystems.Count; i++)
+                {
+                    XRInputSubsystem subsystem = inputSubsystems[i];
+                    if (subsystem == null || !subsystem.running)
+                        continue;
+
+                    if (subsystem.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor))
+                    {
+                        Debug.Log("Quest tracking origin set to Floor.");
+                        yield break;
+                    }
+                }
+
+                yield return new WaitForSeconds(0.25f);
+            }
+
+            Debug.LogWarning("Floor tracking origin was not available. The runtime default will be used.");
         }
 
         private void CreateEnvironment()
