@@ -12,6 +12,7 @@ namespace QuestApp.Media
         private AudioSource _audioSource;
         private string[] _tracks = Array.Empty<string>();
         private int _selectedIndex = -1;
+        private string _loadedTrackPath;
         private Coroutine _loadRoutine;
         private bool _paused;
         private bool _trackEndHandled;
@@ -37,9 +38,11 @@ namespace QuestApp.Media
         {
             get
             {
-                string track = _selectedIndex >= 0 && _selectedIndex < _tracks.Length
-                    ? Path.GetFileName(_tracks[_selectedIndex])
-                    : "Nenhuma faixa selecionada";
+                string track = !string.IsNullOrWhiteSpace(_loadedTrackPath)
+                    ? Path.GetFileName(_loadedTrackPath)
+                    : (_selectedIndex >= 0 && _selectedIndex < _tracks.Length
+                        ? Path.GetFileName(_tracks[_selectedIndex])
+                        : "Nenhuma faixa selecionada");
 
                 string playback = _audioSource != null && _audioSource.isPlaying
                     ? "Reproduzindo"
@@ -304,6 +307,7 @@ namespace QuestApp.Media
                     Destroy(_audioSource.clip);
 
                 _audioSource.clip = clip;
+                _loadedTrackPath = path;
                 _audioSource.Play();
                 _trackEndHandled = false;
                 SetMessage("Reproduzindo: " + Path.GetFileName(path));
