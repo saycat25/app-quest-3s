@@ -34,7 +34,11 @@ namespace QuestApp
         private AppSettings _settings;
         private ThemePalette _theme;
         private Transform _trackingOrigin;
+        private Transform _cameraTransform;
         private Transform _panelRoot;
+        private Vector3 _uiAnchorPosition = new Vector3(0f, 1.55f, 2.15f);
+        private Quaternion _uiAnchorRotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+        private bool _uiAnchorInitialized;
         private TextMesh _clockText;
         private TextMesh _deviceSummaryText;
         private TextMesh _mediaStatusText;
@@ -189,6 +193,7 @@ namespace QuestApp
             cameraObject.tag = "MainCamera";
             cameraObject.transform.SetParent(_trackingOrigin, false);
             cameraObject.transform.localPosition = Vector3.zero;
+            _cameraTransform = cameraObject.transform;
 
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.nearClipPlane = 0.03f;
@@ -234,6 +239,9 @@ namespace QuestApp
                     if (subsystem.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor))
                     {
                         Debug.Log("Quest tracking origin set to Floor.");
+                        yield return null;
+                        yield return null;
+                        AnchorInitialInterfaceToHead();
                         yield break;
                     }
                 }
@@ -242,6 +250,32 @@ namespace QuestApp
             }
 
             Debug.LogWarning("Floor tracking origin was not available. The runtime default will be used.");
+            AnchorInitialInterfaceToHead();
+        }
+
+        private void AnchorInitialInterfaceToHead()
+        {
+            if (_uiAnchorInitialized || _cameraTransform == null || _panelRoot == null)
+                return;
+
+            Vector3 forward = _cameraTransform.forward;
+            forward.y = 0f;
+
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = Vector3.forward;
+
+            forward.Normalize();
+
+            Vector3 anchorPosition = _cameraTransform.position + forward * 2.15f;
+            if (anchorPosition.y < 0.7f)
+                anchorPosition.y = 1.55f;
+
+            _uiAnchorPosition = anchorPosition;
+            _uiAnchorRotation = Quaternion.LookRotation(-forward, Vector3.up);
+            _uiAnchorInitialized = true;
+
+            _panelRoot.position = _uiAnchorPosition;
+            _panelRoot.rotation = _uiAnchorRotation;
         }
 
         private void CreateEnvironment()
@@ -515,8 +549,8 @@ namespace QuestApp
 
             GameObject rootObject = new GameObject("Application Interface");
             _panelRoot = rootObject.transform;
-            _panelRoot.position = new Vector3(0f, 1.55f, 2.15f);
-            _panelRoot.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+            _panelRoot.position = _uiAnchorPosition;
+            _panelRoot.rotation = _uiAnchorRotation;
             _panelRoot.localScale = Vector3.one * _settings.uiScale;
 
             GameObject panelSurface = GameObject.CreatePrimitive(PrimitiveType.Cube);
