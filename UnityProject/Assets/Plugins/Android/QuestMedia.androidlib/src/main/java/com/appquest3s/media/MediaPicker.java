@@ -19,8 +19,7 @@ public final class MediaPicker {
             Object activityObject = activityField.get(null);
 
             if (!(activityObject instanceof Activity)) {
-                Log.e(TAG, "Unity currentActivity is unavailable.");
-                return;
+                throw new IllegalStateException("Unity currentActivity is unavailable.");
             }
 
             Activity activity = (Activity) activityObject;
@@ -28,6 +27,7 @@ public final class MediaPicker {
             activity.startActivity(intent);
         } catch (Exception exception) {
             Log.e(TAG, "Could not start the audio picker.", exception);
+            throw new IllegalStateException("Could not start the audio picker.", exception);
         }
     }
 }
