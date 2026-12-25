@@ -7,6 +7,7 @@ using UnityEngine.InputSystem.XR;
 using UnityEngine.XR;
 using QuestApp.Persistence;
 using QuestApp.Modules;
+using QuestApp.Media;
 using QuestApp.UI;
 using QuestApp.XR;
 
@@ -33,12 +34,16 @@ namespace QuestApp
         private Transform _panelRoot;
         private TextMesh _clockText;
         private TextMesh _deviceSummaryText;
+        private TextMesh _mediaStatusText;
+        private LocalMediaPlayer _mediaPlayer;
+        private Page _currentPage;
         private Material _panelMaterial;
         private Material _buttonMaterial;
         private Material _buttonHoverMaterial;
         private Material _rayMaterial;
         private float _nextClockUpdate;
         private float _nextDeviceUpdate;
+        private float _nextMediaUpdate;
 
         private void Awake()
         {
@@ -53,6 +58,7 @@ namespace QuestApp
             CreateTrackingOrigin();
             CreateEnvironment();
             CreateRaycaster();
+            InitializeMediaModule();
             ShowPage(Page.Home);
         }
 
@@ -68,6 +74,12 @@ namespace QuestApp
             {
                 _deviceSummaryText.text = GetDeviceSummary();
                 _nextDeviceUpdate = Time.unscaledTime + 3f;
+            }
+
+            if (_mediaStatusText != null && _mediaPlayer != null && Time.unscaledTime >= _nextMediaUpdate)
+            {
+                _mediaStatusText.text = _mediaPlayer.StatusText;
+                _nextMediaUpdate = Time.unscaledTime + 0.5f;
             }
         }
 
@@ -211,10 +223,42 @@ namespace QuestApp
             raycaster.Initialize(_trackingOrigin, _rayMaterial);
         }
 
+        private void InitializeMediaModule()
+        {
+            AudioSource audioSource = gameObject.AddComponent<AudioSource>();
+            _mediaPlayer = gameObject.AddComponent<LocalMediaPlayer>();
+            _mediaPlayer.Initialize(audioSource);
+
+            GameObject receiverObject = new GameObject("MediaImportReceiver");
+            receiverObject.AddComponent<MediaImportReceiver>();
+            DontDestroyOnLoad(receiverObject);
+        }
+
+        public void HandleMediaImported(string path)
+        {
+            if (_mediaPlayer == null)
+                return;
+
+            _mediaPlayer.AddImportedFile(path);
+            if (_mediaStatusText != null)
+                _mediaStatusText.text = _mediaPlayer.StatusText;
+        }
+
+        public void HandleMediaImportMessage(string message)
+        {
+            if (_mediaPlayer != null)
+                _mediaPlayer.SetMessage(message);
+
+            if (_mediaStatusText != null && _mediaPlayer != null)
+                _mediaStatusText.text = _mediaPlayer.StatusText;
+        }
+
         private void ShowPage(Page page)
         {
+            _currentPage = page;
             _clockText = null;
             _deviceSummaryText = null;
+            _mediaStatusText = null;
 
             if (_panelRoot != null)
                 Destroy(_panelRoot.gameObject);
@@ -306,11 +350,35 @@ namespace QuestApp
 
         private void DrawMedia()
         {
-            CreateText("MÍDIA", new Vector3(0f, 0.34f, -0.06f), 56, 0.0014f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
-            CreateText(
-                "Módulo preparado para receber a biblioteca de áudio.\n\nA reprodução de arquivos e serviços de música\nexige um seletor de mídia e integrações autorizadas.\n\nNenhum serviço externo está conectado neste build.",
-                new Vector3(-0.82f, 0.16f, -0.06f), 42, 0.00125f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
-            CreateButton("VOLTAR AOS MÓDULOS", new Vector3(0f, -0.5f, -0.095f), new Vector2(1.45f, 0.2f), () => ShowPage(Page.Modules));
+            CreateText("BIBLIOTECA DE ÁUDIO LOCAL", new Vector3(0f, 0.34f, -0.06f), 48, 0.00125f, _theme.AccentSecondary, TextAnchor.MiddleCenter, TextAlignment.Center);
+
+            if (_mediaPlayer != null)
+                _mediaPlayer.RefreshLibrary();
+
+            _mediaStatusText = CreateText(
+                _mediaPlayer != null ? _mediaPlayer.StatusText : "Mecanismo de áudio indisponível.",
+                new Vector3(-0.82f, 0.17f, -0.06f), 30, 0.00105f, _theme.Text, TextAnchor.UpperLeft, TextAlignment.Left);
+
+            CreateButton("IMPORTAR", new Vector3(-0.49f, -0.32f, -0.095f), new Vector2(0.9f, 0.19f), () =>
+            {
+                if (!MediaFilePicker.OpenAudioPicker() && _mediaPlayer != null)
+                    _mediaPlayer.SetMessage("Importação disponível no build Android/Quest.");
+            });
+            CreateButton("PLAY / PAUSA", new Vector3(0.49f, -0.32f, -0.095f), new Vector2(0.9f, 0.19f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.PlayPause();
+            });
+            CreateButton("PRÓXIMA FAIXA", new Vector3(-0.49f, -0.53f, -0.095f), new Vector2(0.9f, 0.17f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.PlayNext();
+            });
+            CreateButton("PARAR", new Vector3(0.49f, -0.53f, -0.095f), new Vector2(0.9f, 0.17f), () =>
+            {
+                if (_mediaPlayer != null)
+                    _mediaPlayer.Stop();
+            });
         }
 
         private void DrawDevice()
