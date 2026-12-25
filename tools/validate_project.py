@@ -22,6 +22,7 @@ required_files = [
     PROJECT / "Assets" / "Tests" / "EditMode" / "QuestApp.EditModeTests.asmdef",
     PROJECT / "Assets" / "Tests" / "EditMode" / "AppSettingsTests.cs",
     PROJECT / "Assets" / "Tests" / "EditMode" / "AppModuleCatalogTests.cs",
+    PROJECT / "Assets" / "Tests" / "EditMode" / "WorldButtonTests.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "AmbientRotation.cs",
@@ -153,6 +154,7 @@ if "TestAssemblies" not in test_asmdef.get("optionalUnityReferences", []):
 
 settings_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "AppSettingsTests.cs").read_text(encoding="utf-8")
 catalog_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "AppModuleCatalogTests.cs").read_text(encoding="utf-8")
+button_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "WorldButtonTests.cs").read_text(encoding="utf-8")
 for marker in (
     "Normalize_ClampsThemeAndScale_AndUpgradesSchema",
     "SaveAndLoad_PreservesUserPreferences",
@@ -166,6 +168,10 @@ for marker in (
 for marker in ("All_ContainsExpectedUniqueModuleDefinitions", "Find_ReturnsModuleById", "Find_UnknownId_ReturnsNull"):
     if marker not in catalog_tests:
         raise SystemExit(f"Expected module catalog test is missing: {marker}")
+
+for marker in ("Press_InvokesRegisteredAction", "Hover_RemainsActiveUntilAllPointersLeave"):
+    if marker not in button_tests:
+        raise SystemExit(f"Expected world button test is missing: {marker}")
 
 version_text = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text(encoding="utf-8")
 if "m_EditorVersion:" not in version_text:
