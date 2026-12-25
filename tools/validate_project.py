@@ -159,7 +159,7 @@ for marker in (
     "AndroidSdkVersions.AndroidApiLevel34",
     "UniversalRenderPipelineAsset.Create(rendererData)",
     "GraphicsSettings.defaultRenderPipeline = pipeline",
-    "ConfigureUrpForQuest();",
+    "EnsureUrpConfigured();",
 ):
     if marker not in editor_builder:
         raise SystemExit(f"Starter scene builder is missing URP setup: {marker}")
