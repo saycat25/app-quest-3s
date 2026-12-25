@@ -140,6 +140,9 @@ namespace QuestApp
             ReleaseMaterial(_buttonHoverMaterial);
             ReleaseMaterial(_rayMaterial);
 
+            if (_environmentRoot != null)
+                Destroy(_environmentRoot.gameObject);
+
             for (int i = 0; i < _environmentMaterials.Count; i++)
                 ReleaseMaterial(_environmentMaterials[i]);
             _environmentMaterials.Clear();
@@ -888,6 +891,11 @@ namespace QuestApp
             string graphicsMemory = SystemInfo.graphicsMemorySize > 0
                 ? SystemInfo.graphicsMemorySize + " MB"
                 : "Indisponível";
+            string network = Application.internetReachability == NetworkReachability.NotReachable
+                ? "Sem conexão de rede"
+                : (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork
+                    ? "Rede local / Wi-Fi"
+                    : "Rede móvel");
             string processorFrequency = SystemInfo.processorFrequency > 0
                 ? SystemInfo.processorFrequency + " MHz"
                 : "frequência indisponível";
@@ -903,9 +911,11 @@ namespace QuestApp
                    "\nCONTROLE ESQ.: " + leftBattery +
                    "\nCONTROLE DIR.: " + rightBattery +
                    "\n\nCPU: " + processor +
-                   "\nRAM REPORTADA: " + memory +
+                   "\nCPU: " + processor +
                    "\nGPU: " + graphics +
-                   "\nMEMÓRIA GRÁFICA: " + graphicsMemory +
+                   "\nMEMÓRIA GRÁFICA (INFO): " + graphicsMemory +
+                   "\nRAM TOTAL (INFO): " + memory +
+                   "\nREDE: " + network +
                    "\nFPS DO APP: " + Mathf.RoundToInt(_smoothedFramesPerSecond) +
                    "\n" + displayInfo +
                    "\n\nMétricas dependem das APIs que o runtime expõe.";
