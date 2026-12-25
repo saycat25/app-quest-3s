@@ -143,7 +143,7 @@ if "m_EditorVersion:" not in version_text:
     raise SystemExit("ProjectVersion.txt does not declare an Editor version.")
 
 android_gradle = (PLUGIN / "build.gradle").read_text(encoding="utf-8")
-for marker in ('namespace "com.appquest3s.media"', "com.android.library", "unity.compileSdkVersion"):
+for marker in ('namespace "com.appquest3s.media"', "com.android.library", "unity.compileSdkVersion", "unity.javaCompatabilityVersion"):
     if marker not in android_gradle:
         raise SystemExit(f"Android library build.gradle is missing: {marker}")
 
