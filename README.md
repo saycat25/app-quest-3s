@@ -30,7 +30,13 @@ Abra a pasta `UnityProject` pelo Unity Hub usando Unity 6.1 ou posterior. Siga [
 - [Matriz de funcionalidades](docs/FEATURE_MATRIX.md)
 - [Plano de desenvolvimento](docs/ROADMAP.md)
 - [Estado real da implementação](docs/IMPLEMENTATION_STATUS.md)
+- [Checklist para beta e distribuição](docs/RELEASE_CHECKLIST.md)
+- [Histórico de versões](CHANGELOG.md)
 - [Configuração do Unity e geração do APK](UnityProject/docs/UNITY_SETUP.md)
+
+## Versão atual
+
+Versão-base do produto: **0.1.0 em desenvolvimento**. O número de versão não significa que exista um APK compilado ou uma versão pronta para distribuição.
 
 ## Tecnologia-base
 
