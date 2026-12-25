@@ -222,13 +222,13 @@ namespace QuestApp
             _panelRoot = rootObject.transform;
             _panelRoot.position = new Vector3(0f, 1.55f, 2.15f);
             _panelRoot.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
-            _panelRoot.localScale = Vector3.one;
+            _panelRoot.localScale = Vector3.one * _settings.uiScale;
 
             GameObject panelSurface = GameObject.CreatePrimitive(PrimitiveType.Cube);
             panelSurface.name = "Interface Background";
             panelSurface.transform.SetParent(_panelRoot, false);
             panelSurface.transform.localPosition = Vector3.zero;
-            panelSurface.transform.localScale = new Vector3(2.2f * _settings.uiScale, 1.48f * _settings.uiScale, 0.075f);
+            panelSurface.transform.localScale = new Vector3(2.2f, 1.48f, 0.075f);
             panelSurface.GetComponent<Renderer>().sharedMaterial = _panelMaterial;
 
             CreateText("APP QUEST 3S", new Vector3(0f, 0.57f, -0.055f), 90, 0.0017f, _theme.Text, TextAnchor.MiddleCenter, TextAlignment.Center);
