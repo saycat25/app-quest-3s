@@ -12,6 +12,7 @@ Estados:
 | Experiência | Painéis 3D interativos | P0 | Implementado no repositório | Botões, colliders e hover |
 | XR | Pose do HMD | P0 | Implementado no repositório | Requer OpenXR e Input System configurados |
 | Navegação | Seleção e voltar pelos controles | P0 | Implementado no repositório | Gatilho e botão secundário |
+| Build | ARM64, IL2CPP, Android API 32/34 | P0 | Implementado no repositório | Valores de base configurados pelo Editor script |
 | Dados | Preferências locais | P0 | Implementado no repositório | Tema e escala em JSON |
 | Informação | Relógio e data local | P1 | Implementado no repositório | Offline |
 | Dispositivo | Modelo, sistema e bateria | P1 | Implementado no repositório | Somente valores expostos pelas APIs |
