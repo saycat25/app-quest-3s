@@ -19,6 +19,8 @@ required_files = [
     PROJECT / "ProjectSettings" / "ProjectVersion.txt",
     PROJECT / "Assets" / "App" / "Scripts" / "QuestApp.Runtime.asmdef",
     PROJECT / "Assets" / "App" / "Scripts" / "AppBootstrap.cs",
+    PROJECT / "Assets" / "Tests" / "EditMode" / "QuestApp.EditModeTests.asmdef",
+    PROJECT / "Assets" / "Tests" / "EditMode" / "AppSettingsTests.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "XR" / "WorldUiRaycaster.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "WorldButton.cs",
     PROJECT / "Assets" / "App" / "Scripts" / "UI" / "AmbientRotation.cs",
@@ -124,6 +126,7 @@ expected_dependencies = {
     "com.unity.modules.unitywebrequest",
     "com.unity.modules.unitywebrequestaudio",
     "com.unity.render-pipelines.universal",
+    "com.unity.test-framework",
     "com.meta.xr.sdk.all",
 }
 missing_dependencies = sorted(expected_dependencies.difference(dependencies))
@@ -137,6 +140,25 @@ registry_found = any(
 )
 if not registry_found:
     raise SystemExit("Meta XR scoped registry is missing from the Unity manifest.")
+
+test_asmdef_path = PROJECT / "Assets" / "Tests" / "EditMode" / "QuestApp.EditModeTests.asmdef"
+try:
+    test_asmdef = json.loads(test_asmdef_path.read_text(encoding="utf-8"))
+except json.JSONDecodeError as exc:
+    raise SystemExit(f"Invalid EditMode test assembly definition: {exc}") from exc
+if "TestAssemblies" not in test_asmdef.get("optionalUnityReferences", []):
+    raise SystemExit("EditMode test assembly is missing the TestAssemblies reference.")
+
+settings_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "AppSettingsTests.cs").read_text(encoding="utf-8")
+for marker in (
+    "Normalize_ClampsThemeAndScale_AndUpgradesSchema",
+    "SaveAndLoad_PreservesUserPreferences",
+    "Load_LegacySchema_EnablesHapticsByDefault",
+    "Load_MissingFile_ReturnsSafeDefaults",
+    "Save_NullSettings_ReturnsFalse",
+):
+    if marker not in settings_tests:
+        raise SystemExit(f"Expected settings test is missing: {marker}")
 
 version_text = (PROJECT / "ProjectSettings" / "ProjectVersion.txt").read_text(encoding="utf-8")
 if "m_EditorVersion:" not in version_text:
@@ -241,5 +263,5 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
 print("Static project validation passed.")
-print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration, audio playback and paginated in-headset media library.")
+print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, EditMode test assembly and cases, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration, audio playback and paginated in-headset media library.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")
