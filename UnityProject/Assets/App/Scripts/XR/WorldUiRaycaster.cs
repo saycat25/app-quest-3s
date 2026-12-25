@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.XR;
 using QuestApp.UI;
@@ -12,17 +13,20 @@ namespace QuestApp.XR
             public LineRenderer Line;
             public WorldButton Hovered;
             public bool TriggerWasPressed;
+            public bool BackWasPressed;
         }
 
         [SerializeField] private Transform trackingOrigin;
         [SerializeField] private float rayLength = 6f;
 
+        private Action _onBack;
         private RayState _left;
         private RayState _right;
 
-        public void Initialize(Transform origin, Material rayMaterial)
+        public void Initialize(Transform origin, Material rayMaterial, Action onBack)
         {
             trackingOrigin = origin;
+            _onBack = onBack;
             _left = CreateState(XRNode.LeftHand, "Left Controller Ray", rayMaterial);
             _right = CreateState(XRNode.RightHand, "Right Controller Ray", rayMaterial);
         }
@@ -63,6 +67,7 @@ namespace QuestApp.XR
                 SetHovered(state, null);
                 state.Line.enabled = false;
                 state.TriggerWasPressed = false;
+                state.BackWasPressed = false;
                 return;
             }
 
@@ -91,6 +96,13 @@ namespace QuestApp.XR
                 target.Press();
 
             state.TriggerWasPressed = triggerPressed;
+
+            bool backPressed = false;
+            device.TryGetFeatureValue(CommonUsages.secondaryButton, out backPressed);
+            if (backPressed && !state.BackWasPressed)
+                _onBack?.Invoke();
+
+            state.BackWasPressed = backPressed;
         }
 
         private static void SetHovered(RayState state, WorldButton target)
