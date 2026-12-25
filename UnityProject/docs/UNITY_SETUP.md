@@ -74,10 +74,10 @@ O plugin usa o formato Android Library documentado pelo Unity. O build.gradle de
 1. Abra Window > General > Test Runner (ou Window > Test Runner, dependendo da versão).
 2. Selecione EditMode.
 3. Execute os testes do assembly QuestApp.EditModeTests.
-4. Confirme os cinco testes em AppSettingsTests.cs.
+4. Confirme os sete casos de teste em AppSettingsTests.cs.
 5. Corrija falhas antes de gerar o APK.
 
-O projeto inclui Unity Test Framework 1.4.6. Os quatorze testes/casos verificam persistência, normalização de configurações, integridade do catálogo modular e interação de botões; eles não substituem testes de interação, XR ou mídia no Quest.
+O projeto inclui Unity Test Framework 1.4.6. Os quinze testes/casos verificam persistência, normalização de configurações, integridade do catálogo modular e interação de botões; eles não substituem testes de interação, XR ou mídia no Quest.
 
 ## Gerar APK
 

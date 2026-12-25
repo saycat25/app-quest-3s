@@ -7,6 +7,7 @@ or prove that the app runs on a Quest headset.
 from __future__ import annotations
 
 import json
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -160,6 +161,7 @@ button_tests = (PROJECT / "Assets" / "Tests" / "EditMode" / "WorldButtonTests.cs
 for marker in (
     "Normalize_ClampsThemeAndScale_AndUpgradesSchema",
     "Normalize_ClampsUiScaleToMinimum",
+    "Normalize_RepairsNonFiniteUiScale",
     "SaveAndLoad_PreservesUserPreferences",
     "Load_LegacySchema_EnablesHapticsByDefault",
     "Load_MissingFile_ReturnsSafeDefaults",
@@ -171,6 +173,13 @@ for marker in (
 for marker in ("All_ContainsExpectedUniqueModuleDefinitions", "Find_ReturnsModuleById", "Find_UnknownId_ReturnsNull"):
     if marker not in catalog_tests:
         raise SystemExit(f"Expected module catalog test is missing: {marker}")
+
+test_case_count = sum(
+    len(re.findall(r"\[(?:Test|TestCase)\b", test_file.read_text(encoding="utf-8")))
+    for test_file in (PROJECT / "Assets" / "Tests" / "EditMode").glob("*Tests.cs")
+)
+if test_case_count != 15:
+    raise SystemExit(f"Expected 15 EditMode test cases, found {test_case_count}.")
 
 for marker in ("Press_InvokesRegisteredAction", "Hover_RemainsActiveUntilAllPointersLeave"):
     if marker not in button_tests:
@@ -286,6 +295,6 @@ for marker in ("Intent.ACTION_OPEN_DOCUMENT", "maxImportBytes", "100L * 1024L * 
     if marker not in media_java:
         raise SystemExit(f"Android media import is missing expected protection: {marker}")
 
-print("Static project validation passed.")
+print(f"Static project validation passed ({test_case_count} EditMode test cases discovered).")
 print("Validated: required files, balanced C#/Java delimiters, Unity package JSON, EditMode test assembly and cases, Android Gradle namespace and manifest, Android API levels, floor tracking, controller hover and configurable haptics, URP, animated combined environment mesh, XR telemetry, local settings migration, audio playback and paginated in-headset media library.")
 print("Not validated: C# compilation, Gradle/Android build, OpenXR runtime configuration, APK output, or Quest 3S hardware behavior.")

@@ -14,6 +14,9 @@ namespace QuestApp.Persistence
         {
             schemaVersion = 2;
             themeIndex = Mathf.Clamp(themeIndex, 0, 1);
+            if (float.IsNaN(uiScale) || float.IsInfinity(uiScale))
+                uiScale = 1f;
+
             uiScale = Mathf.Clamp(uiScale, 0.85f, 1.2f);
         }
     }

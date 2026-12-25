@@ -23,7 +23,7 @@ Atualizado em 25 de dezembro de 2026.
 - Playback local com AudioClip comprimido em memória, Play/Pause, faixa anterior/próxima, avanço automático, progresso e controles de volume.
 - Plugin Android com namespace Gradle explícito, sem dependência de compilação direta com classes Unity e callbacks por reflexão em runtime.
 - Menu do Editor para configurar URP, gerar cena, aplicar Android API 32/34, configurar ARM64/IL2CPP, definir versão 0.1.0 e solicitar build Android.
-- Quatorze testes/casos Edit Mode escritos: cinco para normalização, persistência, migração e valores padrão; seis para integridade, unicidade e busca do catálogo de módulos; e dois para callbacks de botões e hover simultâneo de controles. Ainda não foram executados no Unity Test Runner.
+- Quinze testes/casos Edit Mode escritos: sete para normalização, persistência, migração e valores padrão; seis para integridade, unicidade e busca do catálogo de módulos; e dois para callbacks de botões e hover simultâneo de controles. Ainda não foram executados no Unity Test Runner.
 - Validador estático e workflow de CI.
 
 ## Ainda não implementado
@@ -46,6 +46,6 @@ O projeto usa o identificador inicial 0.1.0 (em desenvolvimento) e bundle versio
 
 ## Verificações obrigatórias
 
-O código precisa ser importado e compilado pelo Unity Editor. Os onze testes/casos Edit Mode também precisam ser executados no Test Runner; eles foram escritos, mas ainda não foram executados nesta sessão. O Package Manager precisa resolver as dependências Meta XR; o OpenXR precisa ser habilitado e validado nos perfis Standalone e Android/Meta Quest; o Project Setup Tool precisa ser revisado. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
+O código precisa ser importado e compilado pelo Unity Editor. Os quinze testes/casos Edit Mode também precisam ser executados no Test Runner; eles foram escritos, mas ainda não foram executados nesta sessão. O Package Manager precisa resolver as dependências Meta XR; o OpenXR precisa ser habilitado e validado nos perfis Standalone e Android/Meta Quest; o Project Setup Tool precisa ser revisado. Depois, a cena precisa ser gerada, o APK compilado e testado em um Quest 3S real.
 
 A validação estática do GitHub Actions não compila C#, não configura OpenXR e não comprova funcionamento no headset.

@@ -62,6 +62,18 @@ namespace QuestApp.Tests
         }
 
         [Test]
+        public void Normalize_RepairsNonFiniteUiScale()
+        {
+            var settings = new AppSettings { uiScale = float.NaN };
+            settings.Normalize();
+            Assert.That(settings.uiScale, Is.EqualTo(1f).Within(0.0001f));
+
+            settings.uiScale = float.PositiveInfinity;
+            settings.Normalize();
+            Assert.That(settings.uiScale, Is.EqualTo(1f).Within(0.0001f));
+        }
+
+        [Test]
         public void SaveAndLoad_PreservesUserPreferences()
         {
             var settings = new AppSettings
