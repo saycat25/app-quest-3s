@@ -74,4 +74,4 @@ O aplicativo é uma experiência imersiva independente. Não há promessa de que
 
 ## Testabilidade
 
-O workflow do GitHub valida arquivos, JSON e XML. Isso não compila scripts Unity. Testes EditMode/PlayMode, build Android e validação manual no Quest 3S ainda são necessários.
+O workflow do GitHub valida arquivos, JSON e XML. Isso não compila scripts Unity. Cinco testes EditMode cobrem normalização, persistência e migração do SettingsStore/AppSettings. Eles precisam ser executados no Unity Test Runner. Testes PlayMode, build Android e validação manual no Quest 3S ainda são necessários.
