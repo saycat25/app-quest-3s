@@ -27,6 +27,10 @@ namespace QuestApp.Persistence
                 if (settings == null)
                     return new AppSettings();
 
+                int loadedSchemaVersion = settings.schemaVersion;
+                if (loadedSchemaVersion < 2)
+                    settings.hapticsEnabled = true;
+
                 settings.Normalize();
                 return settings;
             }
